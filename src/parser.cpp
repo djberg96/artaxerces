@@ -761,7 +761,9 @@ public:
                 auto conditional_origin = frames.back().serial;
                 bool ext = frames.back().external; if (!ext) fail(ErrorCode::syntax, "Conditional section in internal subset");
                 need("<!["); ws(); if (peek() == '%') expand(true); ws();
-                bool include = take("INCLUDE"); if (!include) need("IGNORE"); ws(); e.validity(frames.back().serial == conditional_origin, "Conditional section crosses parameter entity boundary"); need("[");
+                bool include = take("INCLUDE"); if (!include) need("IGNORE"); ws();
+                // Whitespace can exhaust the input stack; require '[' before accessing its frame.
+                need("["); e.validity(frames.back().serial == conditional_origin, "Conditional section crosses parameter entity boundary");
                 if (include) { conditional_origins.push_back(conditional_origin); if (++conditionals > e.options.limits.element_depth) fail(ErrorCode::resource_limit, "Conditional section depth exceeded"); }
                 else {
                     std::size_t nesting = 1;
