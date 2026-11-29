@@ -42,7 +42,7 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DARTAXERCES_BENCHMARKS=ON
       - run: cmake --build build --config Release --parallel
       - run: ctest --test-dir build -C Release --output-on-failure
-      - name: W3C push, single-byte pull, and DOM
+      - name: W3C push, single-byte pull, DOM, and serialization
         shell: bash
         run: |
           checker=build/artaxerces-check
@@ -50,6 +50,7 @@ jobs:
           python tools/conformance.py --fetch --binary "$checker"
           python tools/conformance.py --binary "$checker" --pull --chunk 1 --output build/conformance-pull.json
           python tools/conformance.py --binary "$checker" --dom --chunk 1 --output build/conformance-dom.json
+          python tools/conformance.py --binary "$checker" --roundtrip --chunk 1 --output build/conformance-roundtrip.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

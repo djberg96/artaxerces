@@ -78,6 +78,7 @@ def main():
     interface = ap.add_mutually_exclusive_group()
     interface.add_argument('--pull', action='store_true')
     interface.add_argument('--dom', action='store_true')
+    interface.add_argument('--roundtrip', action='store_true')
     ap.add_argument('--jobs', type=int, default=4)
     args = ap.parse_args()
     root = (fetch(args.suite.parent) if args.fetch else args.suite).resolve()
@@ -103,6 +104,7 @@ def main():
         if test.get('NAMESPACE') == 'no': cmd.append('--no-namespaces')
         if args.pull: cmd.append('--pull')
         if args.dom: cmd.append('--dom')
+        if args.roundtrip: cmd.append('--roundtrip')
         output = test.get('OUTPUT')
         if output: cmd.append('--canonical')
         cmd.append(test['path'])
@@ -122,6 +124,9 @@ def main():
         if actual.get('code') == 'unsupported_encoding':
             status = 'excluded'
             actual['exclusion_reason'] = 'Optional encoding outside UTF-8/UTF-16 profile'
+        if args.roundtrip and actual.get('code') == 'invalid_state' and actual.get('message') == 'Cannot preserve a carriage return in comment or PI data':
+            status = 'excluded'
+            actual['exclusion_reason'] = 'XML 1.0 serialization cannot preserve CR in ordinary comment/PI data after entity expansion'
         # Operational failures must never masquerade as expected XML rejection.
         if actual.get('code') in ('resource_limit', 'resolver', 'io', 'harness_failure'):
             status = 'fail'
@@ -130,7 +135,7 @@ def main():
         results = list(pool.map(run, tasks))
     summary = {s: sum(r['status'] == s for r in results) for s in ('pass', 'fail', 'excluded', 'informational')}
     summary['output_checks'] = sum(r['output_matches'] is not None for r in results)
-    report = dict(suite=URL, sha256=SHA256, profile='XML 1.0 Fifth Edition; Namespaces 1.0 Third Edition; UTF-8/UTF-16', chunk=args.chunk, pull=args.pull, dom=args.dom, summary=summary, exclusions=exclusions, results=results)
+    report = dict(suite=URL, sha256=SHA256, profile='XML 1.0 Fifth Edition; Namespaces 1.0 Third Edition; UTF-8/UTF-16', chunk=args.chunk, pull=args.pull, dom=args.dom, roundtrip=args.roundtrip, summary=summary, exclusions=exclusions, results=results)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(dict(summary, profile_exclusions=len(exclusions), report=str(args.output))))
