@@ -37,7 +37,8 @@ struct FailingMemory final : std::pmr::memory_resource {
     std::size_t remaining, live = 0;
     explicit FailingMemory(std::size_t n) : remaining(n) {}
     void* do_allocate(std::size_t n, std::size_t align) override {
-        if (!remaining--) throw std::bad_alloc();
+        if (!remaining) throw std::bad_alloc();
+        --remaining;
         auto* p = std::pmr::new_delete_resource()->allocate(n, align); live += n; return p;
     }
     void do_deallocate(void* p, std::size_t n, std::size_t align) override { live -= n; std::pmr::new_delete_resource()->deallocate(p, n, align); }
@@ -75,16 +76,25 @@ int main() {
         Options o(Validation::dtd); o.resolver = [](const ResourceRequest&) -> Result<ResolvedSource> { return ResolvedSource{std::make_unique<StringSource>("<!ELEMENT r EMPTY>"), "external.dtd"}; };
         PushParser p(o, [](const Event&) { return true; }); CHECK(p.feed("<!DOCTYPE r SYSTEM 'r.dtd'><r/>", true).has_value());
     }
+    {
+        FailingMemory memory(0); bool threw = false;
+        try {
+            Options o(Validation::well_formed); o.memory = &memory; o.source_name = std::string(100, 's');
+            PushParser p(o, [](const Event&) { return true; });
+        } catch (const std::bad_alloc&) { threw = true; }
+        CHECK(threw && memory.live == 0);
+    }
     // Sweep allocation failures through the complete validating workload.
     std::size_t failed_allocations = 0;
     for (std::size_t allowance = 0; allowance < 512; ++allowance) {
         FailingMemory memory(allowance); bool succeeded = false;
-        {
+        try {
             Options o(Validation::dtd); o.memory = &memory;
             PushParser p(o, [](const Event&) { return true; }); auto result = p.feed(dtd, true);
             succeeded = result.has_value();
             if (!result) { CHECK(result.error().code == ErrorCode::resource_limit); ++failed_allocations; CHECK(!p.feed("", true)); }
         }
+        catch (const std::bad_alloc&) { ++failed_allocations; } // Empty containers may allocate during construction (MSVC).
         CHECK(memory.live == 0);
         if (succeeded) break;
     }
@@ -157,6 +167,29 @@ int main() {
         std::string ascii = "<!DOCTYPE r [<!ELEMENT r (a*)><!ELEMENT a EMPTY>]><r>x";
         std::string malformed("\xff\xfe", 2); for (char c : ascii) { malformed += c; malformed += '\0'; } malformed += '\0';
         CHECK(!parse(malformed, true, 8).ok); CHECK(!parse(malformed, true, 8, true).ok);
+    }
+    {
+        std::string body(9000, 'x');
+        std::string xml = "<r>" + body + "]]&#62;é\r\n<x/>" + body + "</r>";
+        const auto expected = parse(xml);
+        CHECK(expected.ok);
+        for (std::size_t chunk : {1u, 2u, 7u, 8191u, 8192u, 8193u}) {
+            const auto push = parse(xml, false, chunk); const auto pull = parse(xml, false, chunk, true);
+            CHECK(push.ok && pull.ok && push.trace == expected.trace && pull.trace == expected.trace);
+            CHECK(!parse("<r>" + body + "]]></r>", false, chunk).ok);
+            CHECK(!parse("<r>" + body + std::string(1, '\1') + "</r>", false, chunk).ok);
+        }
+        Options o(Validation::well_formed); o.source_name = "ascii.xml";
+        PushParser p(o, [](const Event&) { return true; }); auto result = p.feed("<r>" + body + "\r\n<x/></bad>", true);
+        CHECK(!result && result.error().location.byte_offset == 9009 && result.error().location.line == 2 && result.error().location.column == 5);
+    }
+    {
+        const std::string text(1000, 'x');
+        const std::string xml = "<!DOCTYPE r [<!ENTITY % p '<!ELEMENT r ANY>'>%p;]><r>" + text + "&unknown;" + text + "</r>";
+        const auto whole = parse(xml);
+        const auto fragmented = parse(xml, false, 17);
+        const auto reader = parse(xml, false, 31, true);
+        CHECK(whole.ok && fragmented.ok && reader.ok && whole.trace == fragmented.trace && whole.trace == reader.trace);
     }
     std::cout << "Failures: " << failures << '\n'; return failures ? 1 : 0;
 }

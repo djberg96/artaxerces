@@ -78,3 +78,38 @@ Grammar and identity information grows even when document text can be streamed. 
 | 4,096 element declarations | 3.92 MiB | 1.20 MiB | 2.94 MiB |
 
 The libxml2 reader retains complete text-node data, which strongly affects the long-text fixture; this does not describe libxml2 SAX memory use. Artaxerces currently spends more memory on the large grammar catalog than either competitor. The JSON retains both allocation and RSS measurements for every case.
+
+## Follow-up investigation
+
+The initial report above is preserved as the baseline from the initial commit (`0d68574`). The [dense-entity investigation](entity-investigation.md) identifies Xerces' macOS exception-unwinding cost with native profiles, callback controls, and independent input-size/reference-count sweeps. Its standalone reproducer links only Xerces.
+
+The [core optimization comparison](../reports/core-optimization.json) measures the later printable-ASCII path against a frozen pre-change executable, with five interleaved samples per version and matching event digests. The before/after data separates this change from the original cross-library baseline. Follow-up validation and memory results are recorded separately.
+
+### Follow-up results
+
+The final change passed the same 3,896 conformance checks and 711 output checks in release push, single-byte pull, and sanitizer runs. Differential checks retain zero unexplained disagreements. Both APIs also validate the W3C suite manifest itself with its external DTD and entity resources. [Follow-up verification](../reports/followup-verification.json) records source hashes and campaign details.
+
+Five interleaved before/after samples on approximately 16 MiB inputs with DTD validation:
+
+| Workload | Before MiB/s | After MiB/s | Speed ratio |
+|---|---:|---:|---:|
+| text | 136.64 | 619.43 | 4.533× |
+| elements | 35.17 | 35.37 | 1.006× |
+| attributes | 40.12 | 40.37 | 1.006× |
+| namespaces | 38.63 | 39.11 | 1.012× |
+| unicode | 175.44 | 178.30 | 1.016× |
+| nesting | 39.74 | 39.57 | 0.996× |
+| entities | 28.19 | 28.18 | 1.000× |
+| dtd | 41.37 | 41.75 | 1.009× |
+
+The large-text case improves about 4.5×. Other cases in this controlled comparison remain close to the baseline; raw samples and variability are retained. The implementation uses a bounded prefix hint and attempts bulk consumption at event boundaries, leaving the scalar character loop intact.
+
+A fresh [cross-library text comparison](../reports/text-after.json), using the existing adapter settings and three timed samples, measured the following at approximately 16 MiB with DTD validation:
+
+| Engine | MiB/s |
+|---|---:|
+| artaxerces | 584.15 |
+| libxml2 | 541.23 |
+| xerces | 270.42 |
+
+These are text-workload results, not a claim about all XML workloads. Tracked streaming allocation is now **49,296 bytes (48.1 KiB)** at all three input targets (1, 16, and 256 MiB). This is about 3.9 KiB above the original snapshot because buffer growth changed; it remains independent of document length. Grammar and identity-table measurements remain in the [updated memory report](../reports/memory-after.json).

@@ -38,7 +38,7 @@ build-fuzz/artaxerces-fuzz -runs=1 tests/regressions/utf16-error-order.xml
 build-fuzz/artaxerces-fuzz -max_total_time=60 -max_len=4096 build-fuzz/corpus
 ```
 
-The fuzzer runs both validation modes, compares push and pull acceptance and normalized event traces for accepted documents, and uses bounded expansion, allocation, depth, and grammar limits. The target instruments the parser itself, not just the driver. Preserve discovered inputs as regression fixtures. Rejected documents can report different first error categories depending on chunk/EOF timing; the fuzzer requires agreement on rejection, rather than on which independent error is encountered first. The retained UTF-16 regression covers this distinction.
+The fuzzer runs both validation modes, compares push and pull acceptance and normalized event traces for accepted documents, and uses bounded expansion, allocation, depth, and grammar limits. Whole-input push, randomized push feeds, and randomized pull reads must agree on acceptance and complete successful event traces, including namespace URIs and DTD/attribute metadata. Allocation-limit outcomes are operational failures and are excluded from the XML-equivalence assertion because buffer capacity can depend on chunking. The target instruments the parser itself, not just the driver. Preserve discovered inputs as regression fixtures. Rejected documents can report different first error categories depending on chunk/EOF timing; the fuzzer requires agreement on rejection, rather than on which independent error is encountered first. The retained UTF-16 regression covers this distinction.
 
 ## Independent implementations
 
@@ -53,3 +53,18 @@ This creates deterministic valid documents and byte mutations and compares accep
 One recorded Xerces difference is explicitly adjudicated: it accepts `#IMPLIEDxref` without required whitespace before the next attribute definition in non-validating mode. Artaxerces and libxml2 reject it, consistent with XML production [53]. Other unexplained differences make the runner fail.
 
 The GitHub Actions configuration runs portable builds, focused tests, and W3C push/pull checks on Linux, macOS, and Windows, plus a Linux sanitizer/fuzz job. These jobs are configured; remote CI execution is separate from the local verification reported here.
+
+## External-resource fuzzing and longer campaigns
+
+`artaxerces-fuzz-external` tests fuzz-controlled external DTDs, external parameter entities, and general entities through a deterministic in-memory resolver. Resource reads use randomized boundaries, including UTF-8/UTF-16 splits. Unknown identifiers fail through the resolver; the harness never opens files or the network.
+
+```sh
+mkdir -p build-fuzz/external-corpus
+printf '<!ELEMENT r ANY><!ENTITY g "text">' > build-fuzz/external-corpus/dtd
+printf '<a>external text</a>' > build-fuzz/external-corpus/entity
+build-fuzz/artaxerces-fuzz-external -max_total_time=300 -max_len=4096 build-fuzz/external-corpus
+```
+
+The manual GitHub Actions workflow accepts `fuzz_seconds` from 60 to 3,600 per target. Ordinary push/PR runs retain 60-second smoke sessions. The Linux sanitizer job uses Clang's default libstdc++ to match the distribution's prebuilt libFuzzer runtime; the separate portable Clang job still tests libc++.
+
+The initial commit's CI run passed Linux/GCC, Linux/Clang/libc++, and macOS. Its Linux fuzz link failed because the prebuilt runtime required libstdc++, and the Windows test process terminated. Inspection found an unhandled constructor-allocation path in its failure-injection test. The failure sweep now handles allocation exceptions during construction, which standard-library container implementations can legitimately perform. An explicit constructor-failure regression covers that contract locally. Updated remote results require running the changed workflow after publication.

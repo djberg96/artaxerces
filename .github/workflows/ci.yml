@@ -3,6 +3,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      fuzz_seconds:
+        description: Seconds per fuzz target (60-3600)
+        default: '300'
+        type: string
 jobs:
   portable:
     strategy:
@@ -51,15 +56,23 @@ jobs:
           path: build/conformance*.json
   sanitizers:
     runs-on: ubuntu-latest
+    env:
+      FUZZ_SECONDS: ${{ inputs.fuzz_seconds || '60' }}
     steps:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update
-          sudo apt-get install -y clang libc++-dev libc++abi-dev libxml2-dev libxerces-c-dev
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DARTAXERCES_SANITIZERS=ON -DARTAXERCES_FUZZ=ON -DARTAXERCES_BENCHMARKS=OFF
+          sudo apt-get install -y clang
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=clang++ -DARTAXERCES_SANITIZERS=ON -DARTAXERCES_FUZZ=ON -DARTAXERCES_BENCHMARKS=OFF
           cmake --build build --parallel
           ctest --test-dir build --output-on-failure
-          mkdir -p build/corpus
+          mkdir -p build/corpus build/external-corpus
           printf '<r a="v">text</r>' > build/corpus/seed
           build/artaxerces-fuzz -runs=1 tests/regressions/utf16-error-order.xml
-          build/artaxerces-fuzz -max_total_time=60 -max_len=4096 build/corpus
+          printf '<!ELEMENT r ANY><!ENTITY g "text">' > build/external-corpus/dtd
+          printf '<a>external text</a>' > build/external-corpus/entity
+          duration="$FUZZ_SECONDS"
+          case "$duration" in ''|*[!0-9]*) echo 'Invalid fuzz duration'; exit 2;; esac
+          if [ "$duration" -lt 60 ] || [ "$duration" -gt 3600 ]; then echo 'Use 60-3600 seconds'; exit 2; fi
+          build/artaxerces-fuzz -max_total_time="$duration" -max_len=4096 build/corpus
+          build/artaxerces-fuzz-external -max_total_time="$duration" -max_len=4096 build/external-corpus

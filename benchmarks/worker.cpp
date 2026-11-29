@@ -43,6 +43,7 @@ using SV = std::string_view;
 struct Attr { std::string name, uri, value; };
 struct Digest {
     std::uint64_t hash = 14695981039346656037ull, elements = 0, text_bytes = 0;
+    std::uint64_t text_callbacks = 0, text_units = 0, transcode_sentinel = 0;
     bool in_text = false;
     void bytes(SV s) { for (unsigned char c : s) { hash ^= c; hash *= 1099511628211ull; } }
     void field(SV s) { bytes(s); bytes(SV("\0", 1)); }
@@ -52,7 +53,7 @@ struct Digest {
         for (const auto& a : attrs) { field(a.name); field(a.uri); field(a.value); } bytes(">");
     }
     void end(SV name, SV uri) { in_text = false; bytes("</"); field(name); field(uri); bytes(">"); }
-    void text(SV value) { if (value.empty()) return; if (!in_text) bytes("#"); in_text = true; bytes(value); text_bytes += value.size(); }
+    void text(SV value) { ++text_callbacks; if (value.empty()) return; if (!in_text) bytes("#"); in_text = true; bytes(value); text_bytes += value.size(); }
 };
 struct AllocationTracker {
     struct alignas(std::max_align_t) Header { std::size_t size; };
@@ -111,14 +112,14 @@ static int xml_read(void* context, char* buffer, int length) {
 }
 static int xml_close(void*) { return 0; }
 static void xml_quiet(void*, const char*, xmlParserSeverities, xmlTextReaderLocatorPtr) {}
-static MemoryStats libxml(Input& input, bool validate, bool allocations, Digest& digest) {
+static MemoryStats libxml(Input& input, bool validate, bool allocations, Digest& digest, unsigned amplification) {
     (void)allocations;
     auto* reader = xmlReaderForIO(xml_read, xml_close, &input, nullptr, nullptr,
         XML_PARSE_NONET | XML_PARSE_NOENT | XML_PARSE_DTDATTR | XML_PARSE_HUGE | (validate ? XML_PARSE_DTDVALID : 0));
     if (!reader) throw std::runtime_error("Cannot create libxml2 reader");
     xmlTextReaderSetErrorHandler(reader, xml_quiet, nullptr);
     #if LIBXML_VERSION >= 21400
-    xmlTextReaderSetMaxAmplification(reader, 100);
+    xmlTextReaderSetMaxAmplification(reader, amplification);
     #endif
     int rc = 0;
     while ((rc = xmlTextReaderRead(reader)) == 1) {
@@ -159,12 +160,15 @@ static std::string utf8(const XMLCh* s, std::size_t length = static_cast<std::si
     }
     return out;
 }
+enum class CallbackWork { digest, transcode, count, none };
 class XercesHandler final : public xc::DefaultHandler {
     Digest& digest_;
+    CallbackWork work_;
 public:
     bool okay = true;
-    explicit XercesHandler(Digest& d) : digest_(d) {}
+    explicit XercesHandler(Digest& d, CallbackWork work) : digest_(d), work_(work) {}
     void startElement(const XMLCh* const uri, const XMLCh* const, const XMLCh* const name, const xc::Attributes& attrs) override {
+        if (work_ != CallbackWork::digest) { ++digest_.elements; return; }
         std::vector<Attr> values;
         for (XMLSize_t i = 0; i < attrs.getLength(); ++i) {
             auto u = utf8(attrs.getURI(i)); if (u == "http://www.w3.org/2000/xmlns/") continue;
@@ -172,9 +176,19 @@ public:
         }
         digest_.start(utf8(name), utf8(uri), std::move(values));
     }
-    void endElement(const XMLCh* const uri, const XMLCh* const, const XMLCh* const name) override { digest_.end(utf8(name), utf8(uri)); }
-    void characters(const XMLCh* const data, const XMLSize_t n) override { digest_.text(utf8(data, n)); }
-    void ignorableWhitespace(const XMLCh* const data, const XMLSize_t n) override { digest_.text(utf8(data, n)); }
+    void endElement(const XMLCh* const uri, const XMLCh* const, const XMLCh* const name) override { if (work_ == CallbackWork::digest) digest_.end(utf8(name), utf8(uri)); }
+    void characters(const XMLCh* const data, const XMLSize_t n) override {
+        digest_.text_units += n;
+        if (work_ == CallbackWork::digest) digest_.text(utf8(data, n));
+        else {
+            ++digest_.text_callbacks;
+            if (work_ == CallbackWork::transcode) {
+                auto value = utf8(data, n); digest_.text_bytes += value.size();
+                if (!value.empty()) digest_.transcode_sentinel += static_cast<unsigned char>(value.front()) + static_cast<unsigned char>(value.back());
+            }
+        }
+    }
+    void ignorableWhitespace(const XMLCh* const data, const XMLSize_t n) override { characters(data, n); }
     void error(const xc::SAXParseException&) override { okay = false; }
     void fatalError(const xc::SAXParseException&) override { okay = false; }
 };
@@ -199,11 +213,11 @@ public:
     explicit XercesInput(Input& i) : input_(i) {}
     xc::BinInputStream* makeStream() const override { return new XercesStream(input_); }
 };
-static MemoryStats xerces(Input& input, bool validate, bool allocations, Digest& digest) {
+static MemoryStats xerces(Input& input, bool validate, bool allocations, Digest& digest, CallbackWork work) {
     XercesMemory memory;
     {
         auto parser = std::unique_ptr<xc::SAX2XMLReader>(xc::XMLReaderFactory::createXMLReader(allocations ? &memory : xc::XMLPlatformUtils::fgMemoryManager));
-        XercesHandler handler(digest); parser->setContentHandler(&handler); parser->setErrorHandler(&handler);
+        XercesHandler handler(digest, work); if (work != CallbackWork::none) parser->setContentHandler(&handler); parser->setErrorHandler(&handler);
         parser->setFeature(xc::XMLUni::fgSAX2CoreNameSpaces, true); parser->setFeature(xc::XMLUni::fgSAX2CoreValidation, validate);
         parser->setFeature(xc::XMLUni::fgXercesSchema, false); parser->setFeature(xc::XMLUni::fgXercesLoadExternalDTD, false);
         XercesInput source(input); parser->parse(source); if (!handler.okay) throw std::runtime_error("Xerces rejected input");
@@ -222,9 +236,20 @@ int main(int argc, char** argv) {
 #endif
         std::cout << "}\n"; return 0;
     }
-    if (argc < 5) { std::cerr << "Usage: artaxerces-bench ENGINE stream|resident wf|dtd FILE [--allocations]\n"; return 2; }
+    if (argc < 5) { std::cerr << "Usage: artaxerces-bench ENGINE stream|resident wf|dtd FILE [--allocations] [--callbacks=digest|transcode|count|none]\n"; return 2; }
     try {
-        std::string engine = argv[1]; bool resident = SV(argv[2]) == "resident", validate = SV(argv[3]) == "dtd", allocations = argc > 5 && SV(argv[5]) == "--allocations";
+        std::string engine = argv[1]; bool resident = SV(argv[2]) == "resident", validate = SV(argv[3]) == "dtd", allocations = false;
+        SV callbacks = "digest";
+        unsigned amplification = 100;
+        for (int i = 5; i < argc; ++i) {
+            SV arg = argv[i];
+            if (arg == "--allocations") allocations = true;
+            else if (arg.starts_with("--max-amplification=")) amplification = static_cast<unsigned>(std::stoul(std::string(arg.substr(20))));
+            else if (arg.starts_with("--callbacks=")) callbacks = arg.substr(12);
+            else throw std::runtime_error("Unknown benchmark option");
+        }
+        if (callbacks != "digest" && callbacks != "transcode" && callbacks != "count" && callbacks != "none") throw std::runtime_error("Invalid callback workload");
+        if (callbacks != "digest" && engine != "xerces") throw std::runtime_error("Callback diagnostics are available for Xerces only");
         Input input(argv[4], resident); Digest digest; MemoryStats stats;
 #ifdef HAVE_XERCES
         if (engine == "xerces") xc::XMLPlatformUtils::Initialize();
@@ -243,10 +268,10 @@ int main(int argc, char** argv) {
             stats = parser.memory_stats();
         }
 #ifdef HAVE_LIBXML2
-        else if (engine == "libxml2") stats = libxml(input, validate, allocations, digest);
+        else if (engine == "libxml2") stats = libxml(input, validate, allocations, digest, amplification);
 #endif
 #ifdef HAVE_XERCES
-        else if (engine == "xerces") stats = xerces(input, validate, allocations, digest);
+        else if (engine == "xerces") stats = xerces(input, validate, allocations, digest, callbacks == "digest" ? CallbackWork::digest : callbacks == "transcode" ? CallbackWork::transcode : callbacks == "count" ? CallbackWork::count : CallbackWork::none);
 #endif
         else throw std::runtime_error("Unknown or unavailable engine");
         auto seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - begin).count();
@@ -257,7 +282,9 @@ int main(int argc, char** argv) {
 #ifdef HAVE_LIBXML2
         if (engine == "libxml2") xmlCleanupParser();
 #endif
-        std::cout << "{\"seconds\":" << seconds << ",\"digest\":" << digest.hash << ",\"elements\":" << digest.elements << ",\"text_bytes\":" << digest.text_bytes << ",\"peak_rss_bytes\":" << peak_rss << ",\"rss_before_parse_bytes\":" << before_rss << ",\"peak_allocated_bytes\":";
+        std::cout << "{\"seconds\":" << seconds << ",\"max_amplification\":" << amplification << ",\"callback_work\":\"" << callbacks << "\",\"digest\":";
+        if (callbacks == "digest") std::cout << digest.hash; else std::cout << "null";
+        std::cout << ",\"elements\":" << digest.elements << ",\"text_bytes\":" << digest.text_bytes << ",\"text_callbacks\":" << digest.text_callbacks << ",\"text_units\":" << digest.text_units << ",\"transcode_sentinel\":" << digest.transcode_sentinel << ",\"peak_rss_bytes\":" << peak_rss << ",\"rss_before_parse_bytes\":" << before_rss << ",\"peak_allocated_bytes\":";
         if (engine == "artaxerces" || allocations) std::cout << stats.peak_bytes; else std::cout << "null";
         std::cout << ",\"allocations\":"; if (engine == "artaxerces" || allocations) std::cout << stats.allocations; else std::cout << "null";
         std::cout << "}\n"; return 0;

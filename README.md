@@ -66,7 +66,7 @@ python3 tools/benchmark.py --sizes 1024,1048576 --repeats 3
 python3 tools/memory.py
 ```
 
-The W3C runner checks XML 1.0 Fifth Edition and Namespaces 1.0 Third Edition, distinguishes optional encodings and specification editions, and compares expected historical canonical output. No unexpected failures are permitted. Details and reproducible commands are in [testing](docs/testing.md); recorded results and measurement limits are in [measurements](docs/measurements.md).
+The W3C runner checks XML 1.0 Fifth Edition and Namespaces 1.0 Third Edition, distinguishes optional encodings and specification editions, and compares expected historical canonical output. No unexpected failures are permitted. Details and reproducible commands are in [testing](docs/testing.md); recorded results and measurement limits are in [measurements](docs/measurements.md). The [dense-entity investigation](docs/entity-investigation.md) explains the Xerces outlier and provides a standalone reproducer.
 
 External DTDs and entities require an explicit application resolver. The library performs no implicit file or network access. Configurable nesting, entity-expansion, content-model, and allocation limits produce structured errors. These checks and the test results are evidence about this implementation; a new parser still needs continued review and fuzzing before being trusted with hostile production input.
 

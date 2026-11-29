@@ -102,13 +102,25 @@ public:
     Str raw, identity; std::size_t cursor = 0; bool final = false, internal = false, had_bom = false;
     enum class Encoding { unknown, utf8, le, be } encoding = Encoding::unknown;
     std::uint64_t offset = 0, line = 1, column = 1;
-    bool after_cr = false;
+    bool after_cr = false, has_ascii_run = false;
     Decoder(std::pmr::memory_resource* r, SV id) : raw(r), identity(id, r) {}
     Location location() const { return {std::string(identity), offset, line, column}; }
     void append(std::span<const std::byte> data, bool last) {
         if (final) fail(ErrorCode::invalid_state, "Input has already ended", location());
         if (cursor) { raw.erase(0, cursor); cursor = 0; }
         if (!data.empty()) raw.append(reinterpret_cast<const char*>(data.data()), data.size()); final = last;
+        // Most tag/entity-heavy buffers have no useful text run. One bounded
+        // lookahead avoids attempting the bulk path for every scalar character.
+        has_ascii_run = false;
+        if (raw.size() >= 64 && encoding != Encoding::le && encoding != Encoding::be) {
+            std::size_t run = 0;
+            for (char byte : SV(raw).substr(0, 128)) {
+                const auto c = static_cast<unsigned char>(byte);
+                if (c >= 0x20 && c < 0x80 && c != '<' && c != '&' && c != ']') {
+                    if (++run == 32) { has_ascii_run = true; break; }
+                } else run = 0;
+            }
+        }
     }
     std::optional<Unit> next() {
         for (;;) {
@@ -162,6 +174,20 @@ public:
             if (c == '\n') { ++line; column = 1; } else ++column;
             return result;
         }
+    }
+    // Consume only printable ASCII character data. Delimiters, line endings,
+    // controls and non-ASCII stay on the scalar path with its full XML checks.
+    SV ascii_text(std::size_t limit) {
+        const auto start = cursor;
+        const auto end = cursor + std::min(limit, raw.size() - cursor);
+        while (cursor < end) {
+            const auto c = static_cast<unsigned char>(raw[cursor]);
+            if (c < 0x20 || c >= 0x80 || c == '<' || c == '&' || c == ']') break;
+            ++cursor;
+        }
+        const auto count = cursor - start;
+        offset += count; column += count;
+        return SV(raw).substr(start, count);
     }
     bool exhausted() const { return final && cursor == raw.size(); }
 };
@@ -219,7 +245,13 @@ struct Entity {
     explicit Entity(std::pmr::memory_resource* r) : name(r), value(r), system(r), public_id(r), base(r), notation(r) {}
 };
 using Indices = Vec<std::size_t>;
+// Move-only grammar objects preserve their PMR resource when vectors grow,
+// including standard libraries with potentially throwing unordered-container moves.
 struct Model {
+    Model(const Model&) = delete;
+    Model& operator=(const Model&) = delete;
+    Model(Model&&) = default;
+    Model& operator=(Model&&) = default;
     enum Kind { any, empty, mixed, children } kind = any;
     Vec<Str> symbols;
     StringSet mixed_names;
@@ -229,6 +261,10 @@ struct Model {
     explicit Model(std::pmr::memory_resource* r) : symbols(r), mixed_names(r), follow(r), first(r) {}
 };
 struct AttrDecl {
+    AttrDecl(const AttrDecl&) = delete;
+    AttrDecl& operator=(const AttrDecl&) = delete;
+    AttrDecl(AttrDecl&&) = default;
+    AttrDecl& operator=(AttrDecl&&) = default;
     Str name, type, value;
     Vec<Str> enumeration;
     StringSet choices;
@@ -237,6 +273,10 @@ struct AttrDecl {
     explicit AttrDecl(std::pmr::memory_resource* r) : name(r), type(r), value(r), enumeration(r), choices(r) {}
 };
 struct ElementDecl {
+    ElementDecl(const ElementDecl&) = delete;
+    ElementDecl& operator=(const ElementDecl&) = delete;
+    ElementDecl(ElementDecl&&) = default;
+    ElementDecl& operator=(ElementDecl&&) = default;
     Str name; Model model; Vec<AttrDecl> attrs; StringMap<std::size_t> attr_index; bool declared = false, external = false;
     explicit ElementDecl(std::pmr::memory_resource* r) : name(r), model(r), attrs(r), attr_index(r) {}
 };
@@ -1072,6 +1112,14 @@ const Event* Engine::advance() {
     if (!started) { started = true; reset_event(EventKind::start_document, main.location()); return &event; }
     if (dtd_events_pending) if (auto* declaration = next_dtd_event()) return declaration;
     if (empty_close) { empty_close = false; end_tag(elements.back().name); return &event; }
+    if (!skipped_pending && main.has_ascii_run && lex == Lex::data && inputs.empty() && right_brackets == 0 &&
+        main.encoding == Decoder::Encoding::utf8 && !main.after_cr && text.size() < 8192) {
+        auto ascii = main.ascii_text(8192 - text.size());
+        if (!ascii.empty()) {
+            if (text.empty()) text_location = {std::string(main.identity), main.offset - ascii.size(), main.line, main.column - ascii.size()};
+            text.append(ascii);
+        }
+    }
     for (;;) {
         if (skipped_pending) { if (emit_text()) return &event; skipped_pending = false; reset_event(EventKind::skipped_entity, token_location); event.name = reference; return &event; }
         if (lex == Lex::data && text.size() >= 8192 && emit_text()) return &event;

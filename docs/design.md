@@ -30,7 +30,7 @@ Separate instances share no parser state and can run concurrently. An individual
 
 ## Core and validation
 
-A decoder normalizes external line endings while preserving original source coordinates. The lexer retains active markup and reference tokens and emits text in bounded pieces. Push and pull adapters drive the same lexer/validator; they do not maintain an event queue or retain a document tree.
+A decoder normalizes external line endings while preserving original source coordinates. The lexer retains active markup and reference tokens and emits text in bounded pieces. At event boundaries, main-document UTF-8 character data can use a bulk printable-ASCII path. A bounded prefix hint avoids adding checks to the scalar character loop; delimiters, closing-bracket checks, controls, Unicode, and newline normalization retain the scalar checks. UTF-16 and entity replacement input use the scalar decoder. Push and pull adapters drive the same lexer/validator; they do not maintain an event queue or retain a document tree.
 
 DTDs are parsed from bounded, decoded subsets. Parameter-entity frames preserve expansion contexts, nesting rules, and relative-URI bases. Entity replacement text and active external entities are buffered under the allocation and expansion budgets; large external resources may therefore hit a resource limit even when document text can be streamed indefinitely.
 
@@ -40,7 +40,7 @@ DTD validity includes declarations, content models, attribute types/defaults/fix
 
 ## Allocation and limits
 
-Variable parser buffers, grammar tables, identity tables, and event storage use a parser-owned counting `std::pmr::memory_resource`. Callers can supply an upstream resource for allocation control and failure injection. `memory_stats()` reports live/peak requested bytes and allocation count. These counters exclude the fixed engine object, standard-library overhead in handlers/resolvers, and owning diagnostic/source-identity strings. Process RSS measurements complement the counters.
+Grammar objects are move-only so vector growth preserves their allocator even on standard libraries whose unordered-container moves can throw. Variable parser buffers, grammar tables, identity tables, and event storage use a parser-owned counting `std::pmr::memory_resource`. Callers can supply an upstream resource for allocation control and failure injection. `memory_stats()` reports live/peak requested bytes and allocation count. These counters exclude the fixed engine object, standard-library overhead in handlers/resolvers, and owning diagnostic/source-identity strings. Process RSS measurements complement the counters.
 
 Defaults:
 

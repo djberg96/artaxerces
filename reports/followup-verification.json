@@ -1,0 +1,111 @@
+{
+  "recorded_date": "2026-11-28",
+  "baseline_commit": "0d68574",
+  "source_sha256": {
+    "src/parser.cpp": "329b109503b1d3bead2fc767c3fff8116f9696a5e104ccc87639df88a6cb115f",
+    "include/artaxerces/parser.hpp": "1d7dc8e022e3c52bf8d09d61cb2397a901a2d5b7519aa664171899495b108df5",
+    "fuzz/harness.hpp": "36405defadfaecc7fa1bd446a64f97e940722a4a4749c3c2ce909b0c0a48a6d7",
+    "fuzz/parser_fuzz.cpp": "9eea20a60f09d0858299201aca5b747c76772f11ad44d60941e25248a3b75355",
+    "fuzz/external_fuzz.cpp": "941e9aca1592e72bd552f6f70d3bad7e48c00186b57747f55c8adbc9864a92d6",
+    "tests/parser_tests.cpp": "b58e9c0234bb4a51e65db286cac9a5363a9ef28d79d34d8cd774455585393730",
+    "benchmarks/worker.cpp": "3707197d7f8045929169d02da54ffc5c04b1efb02adef8e4f92e1c98df3f5208",
+    "CMakeLists.txt": "5bb65b0db03835adc75a1cda9e5863f3471f795dc7885b9a7ec6b4904e714710",
+    ".github/workflows/ci.yml": "23d9ec7f949318b35375e67017ab5ba643e42936fd9714c9bc242109b60e5832"
+  },
+  "focused_tests": {
+    "release": "passed",
+    "sanitizers": "passed"
+  },
+  "conformance": {
+    "push": {
+      "pass": 3896,
+      "fail": 0,
+      "excluded": 17,
+      "informational": 38,
+      "output_checks": 711
+    },
+    "single_byte_pull": {
+      "pass": 3896,
+      "fail": 0,
+      "excluded": 17,
+      "informational": 38,
+      "output_checks": 711
+    },
+    "sanitizers": {
+      "pass": 3896,
+      "fail": 0,
+      "excluded": 17,
+      "informational": 38,
+      "output_checks": 711
+    }
+  },
+  "differential": {
+    "seed": 1701,
+    "versions": {
+      "artaxerces": "0.1.0",
+      "libxml2": "2.15.4",
+      "xerces": "3.3.0"
+    },
+    "cases": 200,
+    "comparisons": 400,
+    "mismatches": 1,
+    "adjudicated": 1,
+    "unexplained": 0
+  },
+  "extended_fuzz_before_dispatch_refinement": {
+    "parser": {
+      "executions": 855400,
+      "seconds": 301,
+      "findings": 0
+    },
+    "external_resources": {
+      "executions": 178643,
+      "seconds": 301,
+      "findings": 0
+    }
+  },
+  "final_source_fuzz": {
+    "parser": {
+      "executions": 181926,
+      "seconds": 61,
+      "findings": 0
+    },
+    "external_resources": {
+      "executions": 38464,
+      "seconds": 61,
+      "findings": 0
+    }
+  },
+  "substantial_document": {
+    "document": "W3C test-suite manifest with its external resources",
+    "results": {
+      "push": {
+        "ok": true,
+        "events": 11451,
+        "peak_bytes": 697747,
+        "allocations": 59449
+      },
+      "pull": {
+        "ok": true,
+        "events": 11453,
+        "peak_bytes": 686131,
+        "allocations": 59449
+      }
+    }
+  },
+  "streaming_memory_plateau": true,
+  "initial_ci": {
+    "run_id": 46220400327,
+    "url": "https://github.com/djberg96/artaxerces/actions/runs/46220400327",
+    "passed": [
+      "Linux/GCC",
+      "Linux/Clang/libc++",
+      "macOS"
+    ],
+    "failed": [
+      "Linux libFuzzer link: libstdc++ runtime linked with libc++ application",
+      "Windows test process terminated; uncovered constructor-allocation path addressed"
+    ]
+  },
+  "updated_ci": "See GitHub Actions for the follow-up commit; these local results do not establish remote success"
+}

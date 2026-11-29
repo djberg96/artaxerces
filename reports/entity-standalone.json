@@ -1,0 +1,22 @@
+{
+  "source_sha256": "074e957fbeade8f906e6255641a2cabc17c49eaef6c6dc900a00a2f89b50bbac",
+  "samples": {
+    "none": {
+      "seconds": 6.84528,
+      "references": 349490,
+      "replacement_bytes": 9,
+      "callbacks": "none",
+      "text_callbacks": 0,
+      "text_units": 0
+    },
+    "count": {
+      "seconds": 6.86977,
+      "references": 349490,
+      "replacement_bytes": 9,
+      "callbacks": "count",
+      "text_callbacks": 349490,
+      "text_units": 3145410
+    }
+  },
+  "linked_libraries": "Xerces and C++ runtime only"
+}
