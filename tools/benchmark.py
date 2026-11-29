@@ -59,7 +59,7 @@ def main():
     if any(engine not in versions for engine in engines): ap.error('Requested engine is not available; check --list on the benchmark binary')
     args.cache.mkdir(parents=True, exist_ok=True)
     results, corpora = [], []
-    report = dict(versions=versions, platform=platform.platform(), machine=platform.machine(), processor=platform.processor(), compiler_cache={}, warmups=args.warmups, repeats=args.repeats, command=' '.join(__import__('sys').argv), results=results, corpora=corpora, source_sha256={str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in [Path('src/parser.cpp'), Path('include/artaxerces/parser.hpp'), Path('src/budget.hpp'), Path('benchmarks/worker.cpp'), Path('benchmarks/allocation_tracker.hpp')]})
+    report = dict(versions=versions, platform=platform.platform(), machine=platform.machine(), processor=platform.processor(), compiler_cache={}, warmups=args.warmups, repeats=args.repeats, command=' '.join(__import__('sys').argv), results=results, corpora=corpora, source_sha256={str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in [Path('src/parser.cpp'), Path('include/artaxerces/parser.hpp'), Path('src/budget.hpp'), Path('benchmarks/worker.cpp'), Path('benchmarks/allocation_tracker.hpp'), Path('benchmarks/benchmark_support.hpp')]})
     cache = args.binary.parent / 'CMakeCache.txt'
     if cache.exists():
         for line in cache.read_text().splitlines():
@@ -90,6 +90,7 @@ def main():
         selftest.write_text(document)
         for engine in engines:
             proc = subprocess.run([binary, engine, 'stream', 'dtd', str(selftest)], capture_output=True, text=True, timeout=10)
+            if proc.returncode not in (0, 1): raise RuntimeError(f'{engine} adapter crashed during self-test: {proc.returncode}')
             if (proc.returncode == 0) != valid: raise RuntimeError(f'{engine} failed comparison adapter self-test')
     report['adapter_selftests_passed'] = True
     for size in map(int, args.sizes.split(',')):

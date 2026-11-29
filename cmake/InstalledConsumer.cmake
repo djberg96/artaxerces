@@ -1,0 +1,22 @@
+# Exercise only the exported package and public headers in a separate project.
+set(prefix "${library_build}/installed-test/prefix")
+set(consumer_build "${library_build}/installed-test/consumer")
+function(checked)
+  execute_process(COMMAND ${ARGV} RESULT_VARIABLE result)
+  if(NOT result EQUAL 0)
+    message(FATAL_ERROR "Installed consumer command failed (${result}): ${ARGV}")
+  endif()
+endfunction()
+checked("${CMAKE_COMMAND}" --install "${library_build}" --prefix "${prefix}" --config "${configuration}")
+set(generator_args -G "${generator}")
+if(platform)
+  list(APPEND generator_args -A "${platform}")
+endif()
+if(toolset)
+  list(APPEND generator_args -T "${toolset}")
+endif()
+checked("${CMAKE_COMMAND}" -S "${source}/tests/installed" -B "${consumer_build}"
+  ${generator_args} "-DCMAKE_CXX_COMPILER=${compiler}" "-DCMAKE_CXX_FLAGS=${compiler_flags}"
+  "-DCMAKE_BUILD_TYPE=${configuration}" "-Dartaxerces_DIR=${prefix}/${package_dir}")
+checked("${CMAKE_COMMAND}" --build "${consumer_build}" --config "${configuration}")
+checked("${CMAKE_CTEST_COMMAND}" --test-dir "${consumer_build}" -C "${configuration}" --output-on-failure)

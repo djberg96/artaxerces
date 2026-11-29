@@ -56,24 +56,39 @@ if(BUILD_TESTING)
   add_executable(artaxerces-benchmark-tests tests/benchmark_tests.cpp)
   target_link_libraries(artaxerces-benchmark-tests PRIVATE artaxerces)
   artaxerces_test_cases(artaxerces-benchmark-tests tests/benchmark_tests.cpp benchmark)
+  add_test(NAME package.installed_consumer COMMAND ${CMAKE_COMMAND}
+    "-Dlibrary_build=${CMAKE_CURRENT_BINARY_DIR}" "-Dsource=${CMAKE_CURRENT_SOURCE_DIR}"
+    "-Dconfiguration=$<CONFIG>" "-Dcompiler=${CMAKE_CXX_COMPILER}"
+    "-Dcompiler_flags=${CMAKE_CXX_FLAGS}" "-Dgenerator=${CMAKE_GENERATOR}"
+    "-Dplatform=${CMAKE_GENERATOR_PLATFORM}" "-Dtoolset=${CMAKE_GENERATOR_TOOLSET}"
+    "-Dpackage_dir=${CMAKE_INSTALL_LIBDIR}/cmake/artaxerces"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/InstalledConsumer.cmake)
+  set_tests_properties(package.installed_consumer PROPERTIES LABELS package)
 endif()
 if(ARTAXERCES_BENCHMARKS)
   add_executable(artaxerces-memory benchmarks/memory_profile.cpp)
   target_link_libraries(artaxerces-memory PRIVATE artaxerces)
   add_executable(artaxerces-bench benchmarks/worker.cpp)
   target_link_libraries(artaxerces-bench PRIVATE artaxerces)
+  add_executable(artaxerces-dom-bench benchmarks/dom_worker.cpp)
+  target_link_libraries(artaxerces-dom-bench PRIVATE artaxerces)
   if(WIN32)
     target_link_libraries(artaxerces-bench PRIVATE psapi)
+    target_link_libraries(artaxerces-dom-bench PRIVATE psapi)
   endif()
   find_package(LibXml2 QUIET)
   find_package(XercesC QUIET)
   if(LibXml2_FOUND)
     target_link_libraries(artaxerces-bench PRIVATE LibXml2::LibXml2)
     target_compile_definitions(artaxerces-bench PRIVATE HAVE_LIBXML2)
+    target_link_libraries(artaxerces-dom-bench PRIVATE LibXml2::LibXml2)
+    target_compile_definitions(artaxerces-dom-bench PRIVATE HAVE_LIBXML2)
   endif()
   if(XercesC_FOUND)
     target_link_libraries(artaxerces-bench PRIVATE XercesC::XercesC)
     target_compile_definitions(artaxerces-bench PRIVATE HAVE_XERCES)
+    target_link_libraries(artaxerces-dom-bench PRIVATE XercesC::XercesC)
+    target_compile_definitions(artaxerces-dom-bench PRIVATE HAVE_XERCES)
     add_executable(xerces-entity-repro benchmarks/xerces_entity_repro.cpp)
     target_compile_features(xerces-entity-repro PRIVATE cxx_std_23)
     target_link_libraries(xerces-entity-repro PRIVATE XercesC::XercesC)
@@ -87,6 +102,14 @@ if(ARTAXERCES_BENCHMARKS)
           --cache ${CMAKE_CURRENT_BINARY_DIR}/benchmark-test-corpus
           --output ${CMAKE_CURRENT_BINARY_DIR}/benchmark-test.json)
       set_tests_properties(benchmark.push_pull_adapters PROPERTIES LABELS benchmark
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+      add_test(NAME benchmark.dom_adapters
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/dom_benchmark.py
+          --binary $<TARGET_FILE:artaxerces-dom-bench>
+          --sizes 1024 --repeats 2 --mutations 2 --modes stream,resident
+          --cache ${CMAKE_CURRENT_BINARY_DIR}/dom-benchmark-test-corpus
+          --output ${CMAKE_CURRENT_BINARY_DIR}/dom-benchmark-test.json)
+      set_tests_properties(benchmark.dom_adapters PROPERTIES LABELS benchmark
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
     endif()
   endif()

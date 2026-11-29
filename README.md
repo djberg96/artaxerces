@@ -178,9 +178,16 @@ cmake --build --preset release
 python3 tools/differential.py
 python3 tools/benchmark.py --sizes 1024,1048576 --repeats 3
 python3 tools/memory.py
+
+# Owning DOMs, compact UTF-8 output, and a bounded edit batch.
+python3 tools/dom_benchmark.py --output build-release/dom-benchmark.json
 ```
 
 Benchmark adapter `artaxerces` uses the push interface; `artaxerces-pull` uses `PullReader`. For a focused pull comparison, run `python3 tools/benchmark.py --engines artaxerces-pull,libxml2 --sizes 1048576 --modes stream --repeats 3`. Reports label each API explicitly; libxml2's reader returns complete text-node values, while Artaxerces pull events can contain text fragments. The memory runner measures RSS without allocator hooks and retains allocation counters from a separate instrumented process.
+
+`artaxerces-dom-bench` compares owning DOMs for Artaxerces, libxml2, and Xerces when their optional development packages are available. `tools/dom_benchmark.py` reports parse, traversal, serialization, mutation, and destruction separately, with native RSS, separate allocation samples, interleaved timings, and Expat-verified serialized content. If a platform disables libxml2's deprecated allocator hooks, counters are `null` and native measurements still run. The [DOM baseline](docs/measurements.md#dom-and-serialization-baseline) records scope and results; streaming memory figures do not describe DOM retention.
+
+`ctest --preset debug -L package` verifies a separately built consumer of the installed CMake package. The [stabilization report](docs/stabilization.md) distinguishes completed local checks from pending remote portability runs.
 
 The W3C runner checks XML 1.0 Fifth Edition and Namespaces 1.0 Third Edition, distinguishes optional encodings and specification editions, and compares expected historical canonical output. No unexpected failures are permitted. Details and reproducible commands are in [testing](docs/testing.md); recorded results and measurement limits are in [measurements](docs/measurements.md). The [dense-entity investigation](docs/entity-investigation.md) explains the Xerces outlier and provides a standalone reproducer.
 

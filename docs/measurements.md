@@ -37,6 +37,8 @@ Library-global initialization and resident-input loading occur before timing. Pe
 
 Allocation measurements count requested bytes routed through Artaxerces' PMR resource, Xerces' parser memory manager, or libxml2's allocator hooks. They exclude application callback scratch space and allocator bookkeeping. libxml2's allocator-hook API is deprecated on some platform SDKs; it is used only in the optional measurement worker. Artaxerces' normal resource-budget accounting remains enabled during timing. The libxml2 realloc hook uses native `realloc`, counting the replacement's logical requested size; allocator-internal relocation is outside these counters.
 
+Some SDK builds also reject allocator-hook setup. Workers then continue with native parsing and report `allocation_instrumented=false`, with allocation counts/bytes set to `null`. A requested instrumentation run with unavailable hooks remains a native sample; it must not be interpreted as zero allocation. The known hook deprecation is isolated in the optional benchmark helper, leaving other compiler diagnostics enabled.
+
 RSS is the operating system's whole-process high-water mark, normalized to bytes on each platform. It includes runtime/shared-library state, input storage, allocation overhead, and transient peaks. The report retains the pre-parse RSS as context; subtracting it does not yield an exact parser heap measurement. The memory runner now takes RSS and elapsed time from a fresh process without allocator hooks, and allocation counters from a separate instrumented process. `allocation_sample` preserves the instrumented process's full output, including its distinct RSS. Both processes must produce matching digests and element/text counts. `streaming_plateaus` checks allocation growth independently for each selected Artaxerces adapter.
 
 **Historical memory caveat:** the saved reports below used an allocate-copy-free replacement for `realloc`, which artificially forced overlapping old/new allocations and increased RSS. Their libxml2 allocation peaks and hooked RSS describe that instrumented configuration. In a later check of the same 256 MiB single-text-node fixture, native libxml2 reader RSS was about 350 MiB versus about 1,122 MiB with those old hooks. The reported 777.64 MiB allocation peak is not a general libxml2 SAX or native-RSS result. New reports use the corrected hook and separate native RSS; keep these measurement methods distinct when comparing historical results.
@@ -207,4 +209,70 @@ The [corrected memory sweep](../reports/pull-memory.json) checks push and pull a
 | libxml2 reader | 603.76 MiB | 350.48 MiB |
 | Xerces SAX2 | 4.21 MiB | 21.44 MiB |
 
-Requested allocation includes block capacity and can exceed resident physical memory. The libxml2 instrumented sample now has about 350.50 MiB peak RSS, close to the native sample, rather than the approximately 1,122 MiB observed with the old allocate-copy-free hook. The API distinction still matters: Artaxerces pull returns fragments within a text node, while libxml2's reader returns the entire value. This fixture demonstrates that buffering difference; a SAX comparison for libxml2 and DOM comparisons remain separate measurement work.
+Requested allocation includes block capacity and can exceed resident physical memory. The libxml2 instrumented sample now has about 350.50 MiB peak RSS, close to the native sample, rather than the approximately 1,122 MiB observed with the old allocate-copy-free hook. The API distinction still matters: Artaxerces pull returns fragments within a text node, while libxml2's reader returns the entire value. This fixture demonstrates that buffering difference; it does not describe libxml2 SAX memory use. Owning-DOM measurements follow below.
+
+## DOM and serialization baseline
+
+The [owning-DOM baseline](../reports/dom-baseline.json) measures Artaxerces `Document`, libxml2 `xmlDoc`, and Xerces `XercesDOMParser`/DOM LS on this macOS/ARM64 host. It covers seven workloads at approximately 1 KiB and 1 MiB, both validation modes, one warmup, and five fresh-process timed samples per adapter. Adapter order is randomized and interleaved for each repetition with a recorded seed. This is 84 comparison rows. Dense repeated-entity timing remains covered by its separate investigation.
+
+```sh
+cmake --preset release
+cmake --build --preset release
+python3 tools/dom_benchmark.py --sizes 1024,1048576 --repeats 5 --mutations 1000 --output reports/dom-baseline.json
+```
+
+Each worker reports five phases separately:
+
+| Phase | Timed work |
+|---|---|
+| Parse | Construct/configure the parser and retain a complete owning tree. The streamed mode includes input reads; resident input is loaded before timing. |
+| Traverse | Walk the tree and compute the same normalized element/attribute/text digest, including UTF-16 conversion for Xerces. |
+| Serialize | Create a UTF-8 writer and serialize to a counting sink, including writer cleanup. Pretty printing is disabled; DOCTYPEs and defaulted attributes are retained. No output-sized string or file IO is used in timing workers. |
+| Mutation | Repeat a bounded create/attribute/text/append/rename/detach/reinsert/erase batch 1,000 times on the root. A second digest verifies unchanged original content outside phase timings. |
+| Destroy | Release the document and any retained parser/grammar ownership. |
+
+The parse phase ends with a usable tree. Artaxerces and libxml2 release temporary parsing state before that point; Xerces retains its parser as the document owner until destruction. Each API's validation metadata and allocation strategy therefore remain part of its measured costs. The edit batch is a specific common workload, and the libraries provide different namespace, validation, lifetime, and failure guarantees; it does not establish performance for arbitrary edits. The last-child detachment path in Artaxerces avoids repeated sibling-vector searches, also preventing those searches from making wide text replacement quadratic. Middle-child removal and insertion still update a child vector.
+
+Native samples supply timing and whole-process RSS high-water marks before/after parsing and after all phases. These are peaks, not current resident tree sizes or cleanly subtractable allocation totals. A separate requested instrumentation process supplies retained live bytes and peak requested allocation. Artaxerces counts PMR tree/parser/edit storage; Xerces uses its memory manager; libxml2 hooks include library allocations and initialization state. Caller/adapter strings, allocator bookkeeping, and shared libraries are outside the requested-byte metrics. `peak_serialize_allocated_bytes` is cumulative through serialization, including earlier parsing/traversal, and cannot be treated as the writer's isolated working set. The convenience string serializer is not timed here.
+
+Every adapter must accept/reject known DTD cases in native and requested instrumentation modes. Every correctness worker writes its complete output to a separate file; Python Expat independently compares expanded names, normalized/defaulted attributes, text, comments, and PIs against the input. Seven controls check that the oracle detects changed content while ignoring text-fragment boundaries. Output bytes and digests must remain stable across warmups, timings, and allocation samples. The report retains corpus/output hashes, binary/source hashes, compiler flags/version, raw samples, deviations, and sample order. The compact writers use [libxml2's save API](https://gnome.pages.gitlab.gnome.org/libxml2/html/xmlsave_8h.html) and [Xerces DOM LS](https://xerces.apache.org/xerces-c/apiDocs-3/classDOMLSSerializer.html).
+
+The following medians use the approximately 1 MiB streamed inputs with DTD validation. Parse and serialization throughput have different denominators: input bytes and generated output bytes, respectively.
+
+### DOM parse throughput, MiB of input/s
+
+| Workload | Artaxerces | libxml2 DOM | Xerces DOM |
+|---|---:|---:|---:|
+| text | 1027.69 | 1204.81 | 755.20 |
+| elements | 25.75 | 62.98 | 6.52 |
+| attributes | 45.64 | 55.37 | 5.77 |
+| namespaces | 42.34 | 74.76 | 15.63 |
+| unicode | 178.47 | 302.83 | 255.02 |
+| nesting | 29.72 | 65.10 | 13.23 |
+| dtd | 38.43 | 75.48 | 5.83 |
+
+### Retained requested allocation immediately after parsing, MiB
+
+| Workload | Artaxerces | libxml2 DOM | Xerces DOM |
+|---|---:|---:|---:|
+| text | 1.99 | 1.96 | 4.07 |
+| elements | 79.99 | 30.00 | 62.77 |
+| attributes | 30.09 | 26.91 | 74.92 |
+| namespaces | 27.22 | 19.44 | 32.52 |
+| unicode | 0.83 | 0.85 | 0.83 |
+| nesting | 47.18 | 17.37 | 35.10 |
+| dtd | 45.52 | 23.60 | 63.78 |
+
+### Compact UTF-8 serialization throughput, MiB of output/s
+
+| Workload | Artaxerces | libxml2 DOM | Xerces DOM |
+|---|---:|---:|---:|
+| text | 2067.06 | 2269.81 | 237.33 |
+| elements | 41.97 | 197.93 | 113.63 |
+| attributes | 377.57 | 347.45 | 137.07 |
+| namespaces | 244.80 | 232.51 | 122.43 |
+| unicode | 1237.87 | 883.37 | 399.43 |
+| nesting | 79.69 | 196.64 | 139.37 |
+| dtd | 135.02 | 244.14 | 122.66 |
+
+Artaxerces trails libxml2 in DOM parsing on these fixtures, while serialization varies by workload. The node-heavy memory gap is substantial: the element fixture retains about 80 MiB of requested Artaxerces storage versus 30 MiB for libxml2 and 63 MiB for Xerces. The corresponding median native after-parse RSS high-water marks are 93.56 MiB, 38.50 MiB, 75.78 MiB, respectively. These are different memory metrics. Compact node/child storage is a measured next target; the streaming allocation plateau does not apply to an owning tree. No general throughput or memory advantage is claimed.

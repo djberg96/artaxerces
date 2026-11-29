@@ -22,6 +22,12 @@ jobs:
             compiler: appleclang
           - os: windows-latest
             compiler: msvc
+          - os: ubuntu-latest
+            compiler: gcc
+            shared: 'ON'
+          - os: windows-latest
+            compiler: msvc
+            shared: 'ON'
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +36,7 @@ jobs:
           python-version: '3.12'
       - name: Configure GCC
         if: matrix.compiler == 'gcc'
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DARTAXERCES_BENCHMARKS=ON
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DARTAXERCES_BENCHMARKS=ON -DBUILD_SHARED_LIBS=${{ matrix.shared || 'OFF' }}
       - name: Configure Clang
         if: matrix.compiler == 'clang'
         run: |
@@ -39,7 +45,7 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DARTAXERCES_BENCHMARKS=ON
       - name: Configure Apple Clang or MSVC
         if: matrix.compiler == 'appleclang' || matrix.compiler == 'msvc'
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DARTAXERCES_BENCHMARKS=ON
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DARTAXERCES_BENCHMARKS=ON -DBUILD_SHARED_LIBS=${{ matrix.shared || 'OFF' }}
       - run: cmake --build build --config Release --parallel
       - run: ctest --test-dir build -C Release --output-on-failure
       - name: W3C push, single-byte pull, DOM, and serialization
@@ -54,8 +60,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: conformance-${{ matrix.os }}-${{ matrix.compiler }}
-          path: build/conformance*.json
+          name: verification-${{ matrix.os }}-${{ matrix.compiler }}-${{ matrix.shared || 'OFF' }}
+          path: |
+            build/conformance*.json
+            build/roundtrip-expat.json
+            build/dom-benchmark-test.json
+            build/Testing/Temporary/LastTest.log
   sanitizers:
     runs-on: ubuntu-latest
     env:
@@ -78,3 +88,13 @@ jobs:
           if [ "$duration" -lt 60 ] || [ "$duration" -gt 3600 ]; then echo 'Use 60-3600 seconds'; exit 2; fi
           build/artaxerces-fuzz -max_total_time="$duration" -max_len=4096 build/corpus
           build/artaxerces-fuzz-external -max_total_time="$duration" -max_len=4096 build/external-corpus
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sanitizer-regressions
+          path: |
+            build/Testing/Temporary/LastTest.log
+            build/roundtrip-expat.json
+            crash-*
+            timeout-*
+            oom-*

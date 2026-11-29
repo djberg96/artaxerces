@@ -182,6 +182,23 @@ TEST_CASE("mutation.adjacent_and_empty_text_roundtrip") {
     roundtrip(document);
 }
 
+TEST_CASE("mutation.wide_text_replacement_detaches_every_child") {
+    std::string xml = "<r>";
+    for (unsigned i = 0; i < 16384; ++i) xml += "<a/>";
+    xml += "</r>";
+    auto document = doc(xml); const auto* root = document.document_element();
+    const std::vector<const Node*> old(root->children().begin(), root->children().end());
+    const auto before = document.memory_stats().live_bytes;
+    take(document.set_text_content(*root, "replacement"));
+    CHECK(root->children().size() == 1 && root->text_content() == "replacement");
+    for (const auto* child : old) {
+        CHECK(!child->parent() && !child->previous_sibling() && !child->next_sibling());
+        take(document.erase(*child));
+    }
+    CHECK(document.memory_stats().live_bytes + 1000000 < before);
+    roundtrip(document);
+}
+
 TEST_CASE("mutation.dtd_contents_read_only_and_revalidation_explicit") {
     Options options(Validation::dtd);
     auto document = doc("<!DOCTYPE r [<!--dtd--><!ELEMENT r EMPTY><!ATTLIST r a CDATA 'default'>]><r/>", options);

@@ -15,6 +15,9 @@
 #include <string_view>
 #include <vector>
 #ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <psapi.h>
 #else
@@ -39,54 +42,7 @@
 #include <xercesc/framework/LocalFileInputSource.hpp>
 #include <xercesc/framework/MemoryManager.hpp>
 #endif
-using namespace artaxerces;
-using SV = std::string_view;
-struct Attr { std::string name, uri, value; };
-struct Digest {
-    std::uint64_t hash = 14695981039346656037ull, elements = 0, text_bytes = 0;
-    std::uint64_t text_callbacks = 0, text_units = 0, transcode_sentinel = 0;
-    bool in_text = false;
-    void bytes(SV s) { for (unsigned char c : s) { hash ^= c; hash *= 1099511628211ull; } }
-    void field(SV s) { bytes(s); bytes(SV("\0", 1)); }
-    void start(SV name, SV uri, std::vector<Attr> attrs) {
-        in_text = false; ++elements; bytes("<"); field(name); field(uri);
-        std::sort(attrs.begin(), attrs.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
-        for (const auto& a : attrs) { field(a.name); field(a.uri); field(a.value); } bytes(">");
-    }
-    void end(SV name, SV uri) { in_text = false; bytes("</"); field(name); field(uri); bytes(">"); }
-    void text(SV value) { ++text_callbacks; if (value.empty()) return; if (!in_text) bytes("#"); in_text = true; bytes(value); text_bytes += value.size(); }
-};
-static std::uint64_t rss() {
-#ifdef _WIN32
-    PROCESS_MEMORY_COUNTERS counters{}; GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters)); return counters.PeakWorkingSetSize;
-#else
-    rusage usage{}; getrusage(RUSAGE_SELF, &usage);
-#ifdef __APPLE__
-    return static_cast<std::uint64_t>(usage.ru_maxrss);
-#else
-    return static_cast<std::uint64_t>(usage.ru_maxrss) * 1024;
-#endif
-#endif
-}
-struct Input {
-    std::ifstream file; std::string memory; std::size_t offset = 0; bool resident;
-    Input(const std::string& path, bool mem) : file(path, std::ios::binary), resident(mem) {
-        if (!file) throw std::runtime_error("Cannot open input");
-        if (resident) memory.assign(std::istreambuf_iterator<char>(file), {});
-    }
-    std::size_t read(std::span<char> into) {
-        if (resident) { auto n = std::min(into.size(), memory.size() - offset); if (n) std::memcpy(into.data(), memory.data() + offset, n); offset += n; return n; }
-        file.read(into.data(), static_cast<std::streamsize>(into.size())); if (file.bad()) throw std::runtime_error("Input read failed"); return static_cast<std::size_t>(file.gcount());
-    }
-};
-class ArtaxSource final : public ByteSource {
-    Input& input_;
-public:
-    explicit ArtaxSource(Input& input) : input_(input) {}
-    Result<std::size_t> read(std::span<std::byte> destination) override {
-        return input_.read(std::span(reinterpret_cast<char*>(destination.data()), destination.size()));
-    }
-};
+#include "benchmark_support.hpp"
 static SV api_name(SV engine) {
     if (engine == "artaxerces") return "push_events";
     if (engine == "artaxerces-pull") return "pull_events";
@@ -151,20 +107,6 @@ static MemoryStats libxml(Input& input, bool validate, bool allocations, Digest&
 }
 #endif
 #ifdef HAVE_XERCES
-namespace xc = xercesc;
-static std::string utf8(const XMLCh* s, std::size_t length = static_cast<std::size_t>(-1)) {
-    std::string out;
-    if (!s) return out;
-    for (std::size_t i = 0; i < length && s[i]; ++i) {
-        std::uint32_t c = s[i];
-        if (c >= 0xd800 && c <= 0xdbff && i + 1 < length && s[i + 1]) { c = 0x10000 + ((c - 0xd800) << 10) + s[++i] - 0xdc00; }
-        if (c < 0x80) out += static_cast<char>(c);
-        else if (c < 0x800) { out += static_cast<char>(0xc0 | (c >> 6)); out += static_cast<char>(0x80 | (c & 63)); }
-        else if (c < 0x10000) { out += static_cast<char>(0xe0 | (c >> 12)); out += static_cast<char>(0x80 | ((c >> 6) & 63)); out += static_cast<char>(0x80 | (c & 63)); }
-        else { out += static_cast<char>(0xf0 | (c >> 18)); out += static_cast<char>(0x80 | ((c >> 12) & 63)); out += static_cast<char>(0x80 | ((c >> 6) & 63)); out += static_cast<char>(0x80 | (c & 63)); }
-    }
-    return out;
-}
 enum class CallbackWork { digest, transcode, count, none };
 class XercesHandler final : public xc::DefaultHandler {
     Digest& digest_;
@@ -196,27 +138,6 @@ public:
     void ignorableWhitespace(const XMLCh* const data, const XMLSize_t n) override { characters(data, n); }
     void error(const xc::SAXParseException&) override { okay = false; }
     void fatalError(const xc::SAXParseException&) override { okay = false; }
-};
-class XercesMemory final : public xc::MemoryManager {
-public:
-    AllocationTracker tracker;
-    xc::MemoryManager* getExceptionMemoryManager() override { return xc::XMLPlatformUtils::fgMemoryManager; }
-    void* allocate(XMLSize_t n) override { return tracker.allocate(n); }
-    void deallocate(void* p) override { tracker.release(p); }
-};
-class XercesStream final : public xc::BinInputStream {
-    Input& input_; XMLFilePos pos_ = 0;
-public:
-    explicit XercesStream(Input& i) : input_(i) {}
-    XMLFilePos curPos() const override { return pos_; }
-    XMLSize_t readBytes(XMLByte* const out, const XMLSize_t n) override { auto count = input_.read(std::span(reinterpret_cast<char*>(out), std::min<std::size_t>(n, 8192))); pos_ += count; return count; }
-    const XMLCh* getContentType() const override { return nullptr; }
-};
-class XercesInput final : public xc::InputSource {
-    Input& input_;
-public:
-    explicit XercesInput(Input& i) : input_(i) {}
-    xc::BinInputStream* makeStream() const override { return new XercesStream(input_); }
 };
 static MemoryStats xerces(Input& input, bool validate, bool allocations, Digest& digest, CallbackWork work) {
     XercesMemory memory;
@@ -261,7 +182,7 @@ int main(int argc, char** argv) {
 #endif
 #ifdef HAVE_LIBXML2
         if (engine == "libxml2") {
-            if (allocations && xmlMemSetup(xml_free, xml_malloc, xml_realloc, xml_strdup)) throw std::runtime_error("xmlMemSetup failed");
+            if (allocations) allocations = setup_xml_allocations(xml_free, xml_malloc, xml_realloc, xml_strdup);
             xmlInitParser();
         }
 #endif
@@ -304,6 +225,7 @@ int main(int argc, char** argv) {
         std::cout << ",\"elements\":" << digest.elements << ",\"text_bytes\":" << digest.text_bytes << ",\"text_callbacks\":" << digest.text_callbacks << ",\"text_units\":" << digest.text_units << ",\"transcode_sentinel\":" << digest.transcode_sentinel << ",\"peak_rss_bytes\":" << peak_rss << ",\"rss_before_parse_bytes\":" << before_rss << ",\"peak_allocated_bytes\":";
         if (artaxerces_engine || allocations) std::cout << stats.peak_bytes; else std::cout << "null";
         std::cout << ",\"allocations\":"; if (artaxerces_engine || allocations) std::cout << stats.allocations; else std::cout << "null";
+        std::cout << ",\"allocation_instrumented\":" << (artaxerces_engine || allocations ? "true" : "false");
         std::cout << "}\n"; return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 #ifdef HAVE_XERCES

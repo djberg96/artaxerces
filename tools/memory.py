@@ -67,7 +67,7 @@ def main():
     plateau = all(plateaus.values()) if plateaus else None
     report = dict(versions=versions, platform=platform.platform(), rss_measurement='without_allocator_hooks',
                   allocation_measurement='separate_instrumented_process',
-                  source_sha256={str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in [Path('src/parser.cpp'), Path('include/artaxerces/parser.hpp'), Path('src/budget.hpp'), Path('benchmarks/worker.cpp'), Path('benchmarks/allocation_tracker.hpp')]},
+                  source_sha256={str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in [Path('src/parser.cpp'), Path('include/artaxerces/parser.hpp'), Path('src/budget.hpp'), Path('benchmarks/worker.cpp'), Path('benchmarks/allocation_tracker.hpp'), Path('benchmarks/benchmark_support.hpp')]},
                   streaming_plateau=plateau, streaming_plateaus=plateaus, results=results)
     args.output.parent.mkdir(parents=True, exist_ok=True); args.output.write_text(json.dumps(report, indent=2) + '\n')
     if plateau is False: raise SystemExit('Artaxerces streaming allocation did not plateau')

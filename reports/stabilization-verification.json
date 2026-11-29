@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "base_commit": "fa1be7bd355958131dff6a18d69bc1c1ccb19258",
+  "working_tree": "uncommitted stabilization changes",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "remote_ci": {
+    "status": "not_run_for_these_changes",
+    "pending": [
+      "Linux/GCC static and shared",
+      "Linux/Clang/libc++",
+      "Windows/MSVC static and shared",
+      "GitHub Actions sanitizer/fuzz job"
+    ]
+  },
+  "checks": {
+    "build": {
+      "command": "cmake --preset debug && cmake --build --preset debug && ctest --preset debug",
+      "passed": 166,
+      "failed": 0,
+      "artifact": {
+        "path": "build/stabilization-tests.log",
+        "sha256": "44bd68d420317189321121f44b2c568643ef3de1e02c08777fa5b9d961dd0cff"
+      }
+    },
+    "build-release": {
+      "command": "cmake --preset release && cmake --build --preset release && ctest --test-dir build-release -C Release --output-on-failure",
+      "passed": 166,
+      "failed": 0,
+      "artifact": {
+        "path": "build-release/stabilization-tests.log",
+        "sha256": "c4f83f5c08aa228a00cf03f2d8bb99c898f0c2ef3e9e0b8617cb9dd8743971b3"
+      }
+    },
+    "build-asan": {
+      "command": "cmake --preset asan && cmake --build --preset asan && ctest --preset asan",
+      "passed": 164,
+      "failed": 0,
+      "artifact": {
+        "path": "build-asan/stabilization-tests.log",
+        "sha256": "23b6470f1a2341ce229f2848242f18afdf823bde26984b507252b6bca12a0bba"
+      }
+    },
+    "build-llvm-shared": {
+      "command": "cmake -S . -B build-llvm-shared -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/opt/homebrew/opt/llvm/bin/clang++ -DBUILD_SHARED_LIBS=ON -DARTAXERCES_BENCHMARKS=ON && cmake --build build-llvm-shared && ctest --test-dir build-llvm-shared -C Release --output-on-failure",
+      "passed": 166,
+      "failed": 0,
+      "artifact": {
+        "path": "build-llvm-shared/stabilization-tests.log",
+        "sha256": "23b0eb3fea2991695cf7c31f0a3eacdaa4c796a8d21f0be0b6b6beff8bf017e2"
+      }
+    },
+    "multi_config_installed_consumer": {
+      "command": "cmake -S . -B build-multiconfig -G 'Ninja Multi-Config' -DBUILD_SHARED_LIBS=ON -DARTAXERCES_BENCHMARKS=OFF && cmake --build build-multiconfig --config Release && ctest --test-dir build-multiconfig -C Release -L package --output-on-failure",
+      "passed": 1,
+      "failed": 0,
+      "artifact": {
+        "path": "build-multiconfig/stabilization-package.log",
+        "sha256": "50619eee079f909655ef748f14a8fc7160deac70618dc209aa6ed96ed780fa79"
+      }
+    },
+    "w3c": [
+      {
+        "command": "python3 tools/conformance.py --binary build-release/artaxerces-check  --output build-release/stabilization-conformance-push.json",
+        "build": "build-release",
+        "mode": "push",
+        "summary": {
+          "pass": 3896,
+          "fail": 0,
+          "excluded": 17,
+          "informational": 38,
+          "output_checks": 711
+        },
+        "profile": "XML 1.0 Fifth Edition; Namespaces 1.0 Third Edition; UTF-8/UTF-16",
+        "suite": "https://www.w3.org/XML/Test/xmlts20130923.tar.gz",
+        "suite_sha256": "9b61db9f5dbffa545f4b8d78422167083a8568c59bd1129f94138f936cf6fc1f",
+        "artifact": {
+          "path": "build-release/stabilization-conformance-push.json",
+          "sha256": "275abe7cf1c2a922e9b7b370a4c538be876c19b6df3043d02cfc7a75665799ee"
+        }
+      },
+      {
+        "command": "python3 tools/conformance.py --binary build-release/artaxerces-check --pull --chunk 1 --output build-release/stabilization-conformance-pull.json",
+        "build": "build-release",
+        "mode": "pull",
+        "summary": {
+          "pass": 3896,
+          "fail": 0,
+          "excluded": 17,
+          "informational": 38,
+          "output_checks": 711
+        },
+        "profile": "XML 1.0 Fifth Edition; Namespaces 1.0 Third Edition; UTF-8/UTF-16",
+        "suite": "https://www.w3.org/XML/Test/xmlts20130923.tar.gz",
+        "suite_sha256": "9b61db9f5dbffa545f4b8d78422167083a8568c59bd1129f94138f936cf6fc1f",
+        "artifact": {
+          "path": "build-release/stabilization-conformance-pull.json",
+          "sha256": "e1e30428623ef1893c3a5ed338947198bfad9de1bd2fe44f14757a0338524a8e"
+        }
+      },
+      {
+        "command": "python3 tools/conformance.py --binary build-release/artaxerces-check --dom --chunk 1 --output build-release/stabilization-conformance-dom.json",
+        "build": "build-release",
+        "mode": "dom",
+        "summary": {
+          "pass": 3896,
+          "fail": 0,
+          "excluded": 17,
+          "informational": 38,
+          "output_checks": 711
+        },
+        "profile": "XML 1.0 Fifth Edition; Namespaces 1.0 Third Edition; UTF-8/UTF-16",
+        "suite": "https://www.w3.org/XML/Test/xmlts20130923.tar.gz",
+        "suite_sha256": "9b61db9f5dbffa545f4b8d78422167083a8568c59bd1129f94138f936cf6fc1f",
+        "artifact": {
+          "path": "build-release/stabilization-conformance-dom.json",
+          "sha256": "e2427999e5c5d840a1500c2dc9a3052bd7db5b8027919ae6dc591444960111fe"
+        }
+      },
+      {
+        "command": "python3 tools/conformance.py --binary build-release/artaxerces-check --roundtrip --chunk 1 --output build-release/stabilization-conformance-roundtrip.json",
+        "build": "build-release",
+        "mode": "roundtrip",
+        "summary": {
+          "pass": 3896,
+          "fail": 0,
+          "excluded": 17,
+          "informational": 38,
+          "output_checks": 711
+        },
+        "profile": "XML 1.0 Fifth Edition; Namespaces 1.0 Third Edition; UTF-8/UTF-16",
+        "suite": "https://www.w3.org/XML/Test/xmlts20130923.tar.gz",
+        "suite_sha256": "9b61db9f5dbffa545f4b8d78422167083a8568c59bd1129f94138f936cf6fc1f",
+        "artifact": {
+          "path": "build-release/stabilization-conformance-roundtrip.json",
+          "sha256": "89a4192cb87391f5ff5e88360eba0592d8e384ad1e4191be366906ec608bf624"
+        }
+      },
+      {
+        "command": "python3 tools/conformance.py --binary build-llvm-shared/artaxerces-check --roundtrip --chunk 1 --output build-llvm-shared/stabilization-conformance-roundtrip.json",
+        "build": "build-llvm-shared",
+        "mode": "roundtrip",
+        "summary": {
+          "pass": 3896,
+          "fail": 0,
+          "excluded": 17,
+          "informational": 38,
+          "output_checks": 711
+        },
+        "profile": "XML 1.0 Fifth Edition; Namespaces 1.0 Third Edition; UTF-8/UTF-16",
+        "suite": "https://www.w3.org/XML/Test/xmlts20130923.tar.gz",
+        "suite_sha256": "9b61db9f5dbffa545f4b8d78422167083a8568c59bd1129f94138f936cf6fc1f",
+        "artifact": {
+          "path": "build-llvm-shared/stabilization-conformance-roundtrip.json",
+          "sha256": "89a4192cb87391f5ff5e88360eba0592d8e384ad1e4191be366906ec608bf624"
+        }
+      }
+    ],
+    "differential": {
+      "command": "python3 tools/differential.py --cases 200 --seed 1701 --output build-release/stabilization-differential.json",
+      "seed": 1701,
+      "versions": {
+        "artaxerces": "0.1.0",
+        "artaxerces-pull": "0.1.0",
+        "libxml2": "2.15.4",
+        "xerces": "3.3.0"
+      },
+      "cases": 200,
+      "comparisons": 400,
+      "mismatches": 1,
+      "adjudicated": 1,
+      "unexplained": 0,
+      "artifact": {
+        "path": "build-release/stabilization-differential.json",
+        "sha256": "3c2da3b4ec0a776f1992ad64259502140dfb54b426fc2663d9e4b59adeb88584"
+      }
+    },
+    "expat": {
+      "expat_version": "expat_2.7.4",
+      "oracle_controls_passed": 8,
+      "cases": 336,
+      "passed": 336,
+      "artifact": {
+        "path": "build/roundtrip-expat.json",
+        "sha256": "28ec97561b1b2854027d39282f3a4691f4eedc47a002b1fa05c8bac0d7622cf1"
+      }
+    },
+    "fuzz": [
+      {
+        "command": "build-fuzz/artaxerces-fuzz -max_total_time=300 -artifact_prefix=build-fuzz/ .cache/fuzz-corpus",
+        "runs": 329948,
+        "seconds": 301,
+        "exit_code": 0,
+        "artifact": {
+          "path": "build-fuzz/stabilization-fuzz.log",
+          "sha256": "4d578b2afc73d87583764dcc2e3e5416bbf31d34150bcc9e85dd5d53a746f640"
+        },
+        "binary_sha256": "e262b62bd99f701e2b45a3ea3837d736e4d5b7eb96eec62d686c9cec588ea675"
+      },
+      {
+        "command": "build-fuzz/artaxerces-fuzz-external -max_total_time=300 -artifact_prefix=build-fuzz/ .cache/external-fuzz-corpus",
+        "runs": 92795,
+        "seconds": 301,
+        "exit_code": 0,
+        "artifact": {
+          "path": "build-fuzz/stabilization-fuzz-external.log",
+          "sha256": "85adfed348e327f7e4fc274ad434b6447a8381b5a05deef226cf0616a8de8744"
+        },
+        "binary_sha256": "bac6bad6d8d18d63b48ae4f2b31b2069fdf33af9a6143b3c8abea441d5bc74a6"
+      }
+    ],
+    "sanitized_dom_adapters": {
+      "command": "cmake -S . -B build-asan-tools -G Ninja -DCMAKE_BUILD_TYPE=Debug -DARTAXERCES_SANITIZERS=ON -DBUILD_TESTING=OFF -DARTAXERCES_BENCHMARKS=ON '-DCMAKE_PREFIX_PATH=/opt/homebrew/opt/libxml2;/opt/homebrew/opt/xerces-c' && cmake --build build-asan-tools --target artaxerces-dom-bench && python3 tools/dom_benchmark.py --binary build-asan-tools/artaxerces-dom-bench --sizes 1024 --repeats 2 --mutations 2 --output build-asan-tools/stabilization-dom-smoke.json",
+      "comparisons": 42,
+      "versions": {
+        "artaxerces": "0.1.0",
+        "libxml2": "2.15.4",
+        "xerces": "3.3.0"
+      },
+      "artifact": {
+        "path": "build-asan-tools/stabilization-dom-smoke.json",
+        "sha256": "d2492437c69a9bf2e80c8394566bca2b88aba4fbec544d0df9f2836ed84d68f9"
+      }
+    },
+    "sdk_allocator_hook_fallback": {
+      "command": "python3 tools/benchmark.py --binary build-llvm-shared/artaxerces-bench --sizes 1024 --workloads text,attributes,namespaces --engines artaxerces,artaxerces-pull,libxml2 --repeats 2 --output build-llvm-shared/stabilization-sdk-streaming.json",
+      "unavailable_allocation_samples": 12,
+      "comparisons": 36,
+      "versions": {
+        "artaxerces": "0.1.0",
+        "artaxerces-pull": "0.1.0",
+        "libxml2": "2.9.13",
+        "xerces": "3.3.0"
+      },
+      "artifact": {
+        "path": "build-llvm-shared/stabilization-sdk-streaming.json",
+        "sha256": "1501d0d8fe6740cfa4dd242c136aa7cc2b19448f00efc5d2ddaa1a706ca94335"
+      }
+    },
+    "dom_baseline": {
+      "command": [
+        "tools/dom_benchmark.py",
+        "--sizes",
+        "1024,1048576",
+        "--repeats",
+        "5",
+        "--mutations",
+        "1000",
+        "--output",
+        "reports/dom-baseline.json"
+      ],
+      "comparisons": 84,
+      "timed_samples": 420,
+      "versions": {
+        "artaxerces": "0.1.0",
+        "libxml2": "2.15.4",
+        "xerces": "3.3.0"
+      },
+      "oracle_controls_passed": 7,
+      "artifact": {
+        "path": "reports/dom-baseline.json",
+        "sha256": "723b89053dc0936f66a0b9114bbf60ab531237de48fc62dd3809cd2817ee2d5e"
+      }
+    }
+  },
+  "source_sha256": {
+    ".github/workflows/ci.yml": "2b54d329c3c843ab7b0a0c2d73845c6731feae6c1afa280036662423df1da4b6",
+    "CMakeLists.txt": "9a2d6b6e3be92e85f75dcb729bb25701268396858b6948162d92fe469bedb1b5",
+    "README.md": "1f9003ae58366d993ebf5586a0def4b7ec220e343b8eddaa5c264fb9192d1c19",
+    "benchmarks/allocation_tracker.hpp": "ccd4e98c38cd613f845fedb690fdf07e824b11c4ece42cc5907a79b5eb96299c",
+    "benchmarks/benchmark_support.hpp": "f8b9d9ee989a0d1b5961611003d8c0ab6746279a981c8992138fba5905574eeb",
+    "benchmarks/dom_worker.cpp": "af130a1f484faf23c123ebb0ed75b7d5b0144201f1a09aab2d865b772f55256f",
+    "benchmarks/memory_profile.cpp": "1a8b56282763f9476eb995b5853c0f7ef6b20abf179f53a907981484ced8677e",
+    "benchmarks/worker.cpp": "07949e5f53ce7a32db25ea2ad95c797e589cdb0e3e85629330cd4c2aaddde9ab",
+    "benchmarks/xerces_entity_repro.cpp": "074e957fbeade8f906e6255641a2cabc17c49eaef6c6dc900a00a2f89b50bbac",
+    "cmake/InstalledConsumer.cmake": "765108bcf578a7b16ba52b6e0febc1519c49d198d309bdd4c4ac5c8d35681b38",
+    "cmake/TestCases.cmake": "e1dcc41e175b3b234756413c5b13267a78ab0beda9d5bd90b7b0c16267d4b382",
+    "cmake/artaxercesConfig.cmake.in": "dd8ab1ec35b9563eae4bb2c8c96a2350af9b4ebc38b5acad5c0cf70777ae60df",
+    "docs/design.md": "50dbf5787a280d2de1fdbcb7a0f3e682b0d178d4beccd48f28c2fc55cb318ceb",
+    "docs/entity-investigation.md": "7367dc0f856d7980fdb7aa7e72f820772d60b218f5799c07b04f88649bb7eb91",
+    "docs/grammar-memory.md": "f2e093afe72a1da41eaee541e51b7ccf238c9a038649579a70675bd0de8b86ff",
+    "docs/measurements.md": "0348b03829ecf8b8f10b113e795ddc8a4671cfe70743f0f5ccd81a9af7855946",
+    "docs/stabilization.md": "2269d343e06a528f9ea7a9632ad4e35a3a0f6fb8294d9d602eda3c23dcf55898",
+    "docs/testing.md": "480eb3a24f84b5c16bc9ec5523bbc2f150ce08c9ed69de124384aeeaa7e0c702",
+    "include/artaxerces/dom.hpp": "4fdba877700e3787657a84bdf865913cc9c1771512e4921ac9787f6d178f33e8",
+    "include/artaxerces/parser.hpp": "5fb54d9ac969f76ce06dd9e721ad296d50c12610b48ad179ce99c2ffca56d9a6",
+    "include/artaxerces/serializer.hpp": "1d628bfec5cfc020ca5837699040624be1e2d1aaa070d0b7d202187334eef21f",
+    "src/budget.hpp": "85c9a41444f9b55bc051695bfd15993ece7e320c143f7ef7f9e96ce0b88397f6",
+    "src/dom.cpp": "b4409bbf2e9344923e8503cd722295b1fa5558059ab154c0444c2a6c859185b4",
+    "src/dom_mutation.cpp": "c2f232131177bb7092cb2de102d3f2de3bd307682bb585314fa0feef46d691dd",
+    "src/dom_storage.hpp": "7f98c49fa991b40ad544ec313d8644401f99eff3c3bbf3eab7473cba31948925",
+    "src/parser.cpp": "d65e47f72978b947f6d9994cf605b2c8279f5be79d1f7720fe6677fdaae66d46",
+    "src/serializer.cpp": "fe2532840fc8abd2d2b237b8552a89c9a41e0471ff905d01536ee4635638fe6e",
+    "src/xml_chars.hpp": "fbabf496b58150a8ce00a9fdac83931665c40d732ab36c6eb75b1ba06e5cb6a8",
+    "tests/benchmark_tests.cpp": "61b9befefe178d547bd09baa41217c71aa7d523fa6f3b8d0b4d89938b315815f",
+    "tests/dom_mutation_tests.cpp": "e1c454426928f49c4006bb2b6a349bd81ad85f8ff78f9243a5180a20e1a2a2d4",
+    "tests/dom_tests.cpp": "2652c276d22f1a82c229dfdea3e4085560aa15ba7f7c978ed84ba05c4f48ef4e",
+    "tests/installed/CMakeLists.txt": "b7916a5cb38e174dda70d789fb822ab2d81da722e4482f569a7aec7752f7576b",
+    "tests/installed/main.cpp": "464f10afb92937e62b7e9de4ee7edb17b6887b279e38a2f553cb3ad612bc1ee5",
+    "tests/mutation_cases.hpp": "898743fea8019f61218bf9ac65af733b81db3c3c36e4f8dd970e622ff1cd8019",
+    "tests/parser_tests.cpp": "736d16616378e26bd8740e76f36a4daaeb49ed4c3ff0cbedbb12d6b2d6059ff8",
+    "tests/roundtrip_tests.cpp": "065bd986d2edd768e4dd1da16b5f822cf33faba3bf406a188fa4175ffa47fac9",
+    "tests/serializer_tests.cpp": "82085018d47340a29997c9c22ae78495434c05f9825cd02814e919a405f94333",
+    "tests/test.hpp": "f598111609c9c956c8feee6eb45aae4434e3dc06392e7d58d0c84abd5bfdf7a3",
+    "tools/benchmark.py": "3fb313be67fe1ad3e4564696c6383a820e2e58f0071534128e82c81e6ec0e2e1",
+    "tools/canonical.hpp": "0dbfb712f1e4ecbcd9b98d526b310b4a006bb364a9e5b7c62a3c46294a4c900b",
+    "tools/conformance.py": "2704f521c48e6e31760b9d77c9e89b7012f9b631d1d3d0e2bbcbb5c5687c9919",
+    "tools/core_compare.py": "e4be00d1e170196cdde79a3222083f38ee7919f9b9d98d3121951d6575b8e56b",
+    "tools/differential.py": "164ec32d93ce824515a098abb19d2c6cc2c905b35d7027c1eaf653a040d961a3",
+    "tools/dom_benchmark.py": "25e7673ad69389b330295a81c48121b5fbeb9d2f96c965672827ff309e737ee1",
+    "tools/dom_events.hpp": "64a10638eeec3412eb646480b27105ee89377026535a365280bbc75248343cec",
+    "tools/dom_signature.hpp": "d4d0d75f7c7b04d62c95083d9b5def38ddc48e0806061d0caa00a2869e85c5b3",
+    "tools/entity_audit.py": "0fa0377d5a7d517bd1d729bd45db24d529ee01209d85f818b48659d1ced46c2a",
+    "tools/grammar_audit.py": "7a2c17e959dd2ed8f9e379a2d22c6df169eef0f215c4243be0ac0ce22213ccfe",
+    "tools/memory.py": "0ee2b4d2fdae8400948b08eb2bdf9db3190c80ebb9f8b72b61b8e6579bdb0ac9"
+  }
+}

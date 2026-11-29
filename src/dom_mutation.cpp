@@ -209,7 +209,9 @@ class DomEditor {
     void unlink(Node& node) noexcept {
         if (!node.parent_) return;
         auto& siblings = node.parent_->children_;
-        const auto position = std::find(siblings.begin(), siblings.end(), &node);
+        // Text replacement detaches from the back. Avoid scanning every child
+        // for each removal, which makes clearing a wide element quadratic.
+        const auto position = siblings.back() == &node ? siblings.end() - 1 : std::find(siblings.begin(), siblings.end(), &node);
         assert(position != siblings.end());
         siblings.erase(position);
         if (node.previous_) node.previous_->next_ = node.next_;
