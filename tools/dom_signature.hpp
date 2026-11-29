@@ -13,18 +13,34 @@ inline void signature_field(std::string& out, std::string_view value) {
 // namespace declarations, retained DTD markup, and effective declarations.
 // Attribute order, source coordinates, XML declaration spelling, and defaulted
 // provenance are excluded. Omitting the DTD also excludes attribute types.
-inline std::string dom_signature(const artaxerces::Document& document, bool doctype = true) {
+inline std::string dom_signature(const artaxerces::Document& document, bool doctype = true, bool normalize_text = false) {
     using namespace artaxerces;
     std::string out;
     const auto* root = document.root();
     if (!root) return out;
     for (const auto* node = root; node;) {
-        if (doctype || node->kind() != NodeKind::document_type) {
+        if (normalize_text && node->kind() == NodeKind::text) {
+            std::string combined(node->value());
+            while (node->next_sibling() && node->next_sibling()->kind() == NodeKind::text) {
+                node = node->next_sibling(); combined += node->value();
+            }
+            if (!combined.empty()) {
+                out += static_cast<char>(NodeKind::text);
+                signature_field(out, {}); signature_field(out, {}); signature_field(out, {});
+                signature_field(out, combined); signature_field(out, "0"); signature_field(out, "0");
+            }
+        } else if (doctype || node->kind() != NodeKind::document_type) {
             out += static_cast<char>(node->kind());
             signature_field(out, node->name()); signature_field(out, node->local_name());
             signature_field(out, node->namespace_uri()); signature_field(out, node->value());
             std::size_t children = 0;
-            for (const auto* child : node->children()) if (doctype || child->kind() != NodeKind::document_type) ++children;
+            bool in_text = false;
+            for (const auto* child : node->children()) {
+                if (!doctype && child->kind() == NodeKind::document_type) continue;
+                if (normalize_text && child->kind() == NodeKind::text) {
+                    if (!child->value().empty()) { if (!in_text) ++children; in_text = true; }
+                } else { ++children; in_text = false; }
+            }
             signature_field(out, std::to_string(children));
             std::vector<const Attribute*> attributes;
             for (const auto& attribute : node->attributes()) attributes.push_back(&attribute);

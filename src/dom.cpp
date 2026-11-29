@@ -1,10 +1,9 @@
 #include <artaxerces/dom.hpp>
-#include "budget.hpp"
+#include "dom_storage.hpp"
 
 #include <algorithm>
 #include <cstring>
 #include <new>
-#include <optional>
 #include <utility>
 
 namespace artaxerces {
@@ -38,110 +37,6 @@ std::string Node::text_content() const {
 } // namespace artaxerces
 
 namespace artaxerces::detail {
-struct DomStorage {
-    // The resource precedes every object which allocates from it. Destruction is
-    // flat, so even documents parsed with a large depth limit need no recursion.
-    Budget budget;
-    std::pmr::vector<Node*> nodes;
-    std::pmr::vector<Event> declarations;
-    std::optional<Event> xml_declaration;
-    Node* root = nullptr;
-    Node* element = nullptr;
-    Node* doctype = nullptr;
-    Node* current = nullptr;
-
-    explicit DomStorage(const Options& options)
-        : budget(options.memory, options.limits.live_bytes), nodes(&budget), declarations(&budget) {
-        root = make_node(NodeKind::document);
-        current = root;
-    }
-    ~DomStorage() {
-        for (auto* node : nodes) {
-            node->~Node();
-            budget.deallocate(node, sizeof(Node), alignof(Node));
-        }
-    }
-    Node* make_node(NodeKind kind) {
-        void* memory = budget.allocate(sizeof(Node), alignof(Node));
-        Node* node = nullptr;
-        try {
-            node = new (memory) Node(kind, &budget);
-            nodes.push_back(node);
-        } catch (...) {
-            if (node) node->~Node();
-            budget.deallocate(memory, sizeof(Node), alignof(Node));
-            throw;
-        }
-        return node;
-    }
-    Node* append(NodeKind kind, const Event& event, Node* parent) {
-        auto* node = make_node(kind);
-        node->name_ = event.name;
-        node->local_name_ = event.local_name;
-        node->namespace_uri_ = event.namespace_uri;
-        node->value_ = event.text;
-        node->source_ = event.source;
-        node->byte_offset_ = event.byte_offset;
-        node->line_ = event.line;
-        node->column_ = event.column;
-        node->ignorable_whitespace_ = event.ignorable_whitespace;
-        node->parent_ = parent;
-        node->attributes_.reserve(event.attributes.size());
-        for (const auto& attribute : event.attributes) {
-            auto& copy = node->attributes_.emplace_back(&budget);
-            copy.name = attribute.name;
-            copy.local_name = attribute.local_name;
-            copy.namespace_uri = attribute.namespace_uri;
-            copy.value = attribute.value;
-            copy.type = attribute.type;
-            copy.defaulted = attribute.defaulted;
-        }
-        parent->children_.push_back(node);
-        if (parent->children_.size() > 1) {
-            auto* previous = const_cast<Node*>(parent->children_[parent->children_.size() - 2]);
-            previous->next_ = node;
-            node->previous_ = previous;
-        }
-        return node;
-    }
-    void accept(const Event& event) {
-        switch (event.kind) {
-            case EventKind::start_document: root->source_ = event.source; break;
-            case EventKind::end_document: break;
-            case EventKind::start_element:
-                current = append(NodeKind::element, event, current);
-                if (!element) element = current;
-                break;
-            case EventKind::end_element: current = current->parent_; break;
-            case EventKind::text:
-                if (auto* last = current->last_child(); last && last->kind() == NodeKind::text) {
-                    auto* text = const_cast<Node*>(last);
-                    text->value_ += event.text;
-                    text->ignorable_whitespace_ = text->ignorable_whitespace_ && event.ignorable_whitespace;
-                } else append(NodeKind::text, event, current);
-                break;
-            case EventKind::comment:
-            case EventKind::processing_instruction:
-                append(event.kind == EventKind::comment ? NodeKind::comment : NodeKind::processing_instruction,
-                       event, event.in_dtd ? doctype : current);
-                break;
-            case EventKind::doctype: doctype = append(NodeKind::document_type, event, root); break;
-            case EventKind::declaration:
-                // Declaration summaries have no attributes. Explicitly select
-                // the document resource before copying the borrowed event.
-                if (event.declaration_kind == DeclarationKind::xml) {
-                    xml_declaration.emplace(&budget);
-                    *xml_declaration = event;
-                } else {
-                    declarations.emplace_back(&budget);
-                    declarations.back() = event;
-                }
-                break;
-            case EventKind::skipped_entity: append(NodeKind::entity_reference, event, current); break;
-        }
-    }
-};
-
 class SpanSource final : public ByteSource {
     std::span<const std::byte> bytes_;
 public:
@@ -167,9 +62,10 @@ const Event* Document::xml_declaration() const noexcept {
     return storage_ && storage_->xml_declaration ? &*storage_->xml_declaration : nullptr;
 }
 std::span<const Event> Document::declarations() const noexcept {
-    return storage_ ? std::span<const Event>(storage_->declarations) : std::span<const Event>{};
+    return storage_ && storage_->doctype ? std::span<const Event>(storage_->declarations) : std::span<const Event>{};
 }
 MemoryStats Document::memory_stats() const noexcept { return storage_ ? storage_->budget.stats : MemoryStats{}; }
+bool Document::namespaces() const noexcept { return storage_ && storage_->namespaces; }
 
 DomParser::DomParser(Options options) : options_(std::move(options)) {}
 Result<Document> DomParser::parse(std::span<const std::byte> bytes) const {

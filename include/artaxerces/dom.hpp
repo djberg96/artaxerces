@@ -7,10 +7,12 @@ namespace artaxerces {
 enum class NodeKind { document, element, text, comment, processing_instruction,
                       document_type, entity_reference };
 
-namespace detail { struct DomStorage; }
+namespace detail { struct DomStorage; class DomEditor; }
 
-// Read-only nodes belong to their Document. Pointers and views remain valid
-// across Document moves, until the owning document is destroyed or replaced.
+// Nodes belong to their Document and are edited through it. Node pointers stay
+// valid across moves and detachment, until erased or the document is replaced.
+// Successful edits may invalidate affected string views, attributes, and spans;
+// namespace repair may also change descendant attributes. Reacquire those views.
 class Node final {
 public:
     Node(const Node&) = delete;
@@ -38,6 +40,7 @@ public:
     std::string text_content() const;
 private:
     friend struct detail::DomStorage;
+    friend class detail::DomEditor;
     explicit Node(NodeKind, std::pmr::memory_resource*);
     ~Node() = default;
     NodeKind kind_;
@@ -49,6 +52,8 @@ private:
     Node* next_ = nullptr;
     std::pmr::vector<const Node*> children_;
     std::pmr::vector<Attribute> attributes_;
+    detail::DomStorage* owner_ = nullptr;
+    std::size_t ownership_index_ = 0;
 };
 
 class Document final {
@@ -65,8 +70,38 @@ public:
     const Node* doctype() const noexcept;
     const Event* xml_declaration() const noexcept;
     std::span<const Event> declarations() const noexcept;
-    // Live bytes are retained DOM storage; peak/allocations include parsing.
+    // Live bytes are retained DOM storage; peak/allocations include parsing and edits.
     MemoryStats memory_stats() const noexcept;
+    bool namespaces() const noexcept;
+
+    // Create an empty document under the same allocation/depth/namespace policy
+    // as parsing. Mutations enforce XML syntax and hierarchy, not DTD validity.
+    // Options::memory must be non-null and outlive the document. Failed edits
+    // preserve tree contents/links, though capacities and peak stats may grow.
+    static Result<Document> create(Options);
+    // Created nodes are detached and owned by this document. Names/values are
+    // UTF-8. Prefixed names require a URI (xml is implicit); namespace bindings
+    // are maintained automatically. Cross-document insertion is not supported.
+    Result<const Node*> create_element(std::string_view qualified_name, std::string_view namespace_uri = {});
+    Result<const Node*> create_text(std::string_view);
+    Result<const Node*> create_comment(std::string_view);
+    Result<const Node*> create_processing_instruction(std::string_view target, std::string_view data = {});
+    Result<void> append_child(const Node& parent, const Node& child);
+    // nullptr appends; an already attached child is moved, not copied.
+    Result<void> insert_before(const Node& parent, const Node& child, const Node* reference);
+    Result<void> remove_child(const Node& parent, const Node& child);
+    // Explicitly destroys a subtree, including detached nodes; its pointers and
+    // views become invalid. remove_child instead keeps the subtree alive.
+    Result<void> erase(const Node&);
+    Result<void> rename_element(const Node&, std::string_view qualified_name, std::string_view namespace_uri = {});
+    Result<void> set_attribute(const Node&, std::string_view qualified_name, std::string_view value,
+                               std::string_view namespace_uri = {});
+    Result<bool> remove_attribute(const Node&, std::string_view qualified_name);
+    Result<bool> remove_attribute(const Node&, std::string_view namespace_uri, std::string_view local_name);
+    Result<void> set_value(const Node&, std::string_view); // text/comment/PI data
+    // Replaces element children with text (or clears them for an empty value).
+    // Replaced children are detached; erase them explicitly to reclaim storage.
+    Result<void> set_text_content(const Node&, std::string_view);
 private:
     friend class DomParser;
     explicit Document(std::unique_ptr<detail::DomStorage>);

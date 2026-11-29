@@ -1,4 +1,5 @@
 #include "test.hpp"
+#include "mutation_cases.hpp"
 #include "../tools/dom_signature.hpp"
 #include <artaxerces/serializer.hpp>
 
@@ -236,6 +237,15 @@ void emit_cases() {
             std::cout << "]}";
         }
     }
+    for (const auto& model : mutation_cases::cases()) for (unsigned flags = 0; flags < 4; ++flags) {
+        SerializeOptions options; options.xml_declaration = (flags & 1u) != 0; options.doctype = (flags & 2u) != 0;
+        const auto xml = mutation_cases::take(serialize(model.document, options));
+        if (!first) std::cout << ',';
+        first = false;
+        std::cout << "{\"name\":" << json("edited-" + model.name + "-flags-" + std::to_string(flags))
+                  << ",\"namespaces\":true,\"encoding\":\"utf8\",\"input\":" << json(model.expected)
+                  << ",\"output\":" << json(xml) << ",\"resources\":[]}";
+    }
     std::cout << "]}\n";
 }
 } // namespace
@@ -257,6 +267,23 @@ TEST_CASE("roundtrip.generated.well_formed_seeds_0_15") { generated_range(0, fal
 TEST_CASE("roundtrip.generated.well_formed_seeds_16_31") { generated_range(16, false); }
 TEST_CASE("roundtrip.generated.dtd_seeds_0_15") { generated_range(0, true); }
 TEST_CASE("roundtrip.generated.dtd_seeds_16_31") { generated_range(16, true); }
+
+TEST_CASE("roundtrip.edited_documents") {
+    for (const auto& model : mutation_cases::cases()) for (unsigned flags = 0; flags < 4; ++flags) {
+        SerializeOptions options; options.xml_declaration = (flags & 1u) != 0; options.doctype = (flags & 2u) != 0;
+        const auto expected = mutation_cases::parse(model.expected);
+        const auto signature = artaxerces_tools::dom_signature(expected, options.doctype, true);
+        CHECK(artaxerces_tools::dom_signature(model.document, options.doctype, true) == signature);
+        auto xml = mutation_cases::take(serialize(model.document, options));
+        for (unsigned generation = 0; generation < 3; ++generation) {
+            const auto current = mutation_cases::parse(xml);
+            CHECK(artaxerces_tools::dom_signature(current, options.doctype, true) == signature);
+            const auto next = mutation_cases::take(serialize(current, options));
+            CHECK(next == xml);
+            xml = next;
+        }
+    }
+}
 
 TEST_CASE("roundtrip.oracle_negative_controls") {
     const Fixture fixture{"oracle", "<!DOCTYPE r [<!ELEMENT r ANY><!ATTLIST r a CDATA 'default'>]><r><!--comment--><?pi data?>text</r>", Validation::dtd};

@@ -104,6 +104,46 @@ inline void roundtrip(const Options& options, const Document& document) {
     if (!decoded && decoded.error().code == ErrorCode::resource_limit) return;
     if (!decoded || artaxerces_tools::dom_signature(document) != artaxerces_tools::dom_signature(*decoded)) std::abort();
 }
+inline void mutate(const Options& options, Document& document, std::uint32_t value) {
+    // Stop on budget exhaustion; every other error in this valid edit sequence
+    // is a bug. Original parsed subtrees exercise inherited namespace repair.
+    auto accepted = [](const auto& result) {
+        if (!result && result.error().code != ErrorCode::resource_limit) std::abort();
+        return result.has_value();
+    };
+    const auto* root = document.document_element();
+    const Node* original = nullptr;
+    for (const auto* child : root->children()) if (child->kind() == NodeKind::element) { original = child; break; }
+    auto created = document.create_element(options.namespaces ? "edit:item" : "item", options.namespaces ? "urn:edit" : "");
+    if (!accepted(created)) return;
+    const auto* item = *created;
+    if (!accepted(document.append_child(*root, *item)) ||
+        !accepted(document.set_attribute(*item, "a", "literal <&\t\r\né😀")) ||
+        !accepted(document.set_text_content(*item, "edited & <text>\r"))) return;
+    if (original && !accepted(document.append_child(*item, *original))) return;
+    if (!accepted(document.remove_child(*root, *item)) ||
+        !accepted(document.insert_before(*root, *item, (value & 2u) ? root->first_child() : nullptr)) ||
+        !accepted(document.rename_element(*item, "renamed", options.namespaces ? "urn:renamed" : ""))) return;
+    auto tail = document.create_text((value & 4u) ? "tail" : "");
+    if (!accepted(tail) || !accepted(document.append_child(*item, **tail))) return;
+    // Edited trees need not satisfy the retained DTD; compare their flattened
+    // XML semantics, including adjacent/empty text and excluding DTD types.
+    SerializeOptions serialization; serialization.doctype = false; serialization.max_output_bytes = 1024 * 1024;
+    auto encoded = serialize(document, serialization);
+    if (!encoded) {
+        if (encoded.error().code == ErrorCode::resource_limit) return;
+        if (encoded.error().code == ErrorCode::invalid_state &&
+            (encoded.error().message == "Cannot preserve a carriage return in comment or PI data" ||
+             encoded.error().message == "Cannot serialize an unresolved entity reference without its DOCTYPE")) return;
+        std::abort();
+    }
+    auto parsing = options; parsing.validation = Validation::well_formed;
+    auto decoded = DomParser(parsing).parse(*encoded);
+    if (!decoded && decoded.error().code == ErrorCode::resource_limit) return;
+    if (!decoded || artaxerces_tools::dom_signature(document, false, true) !=
+                    artaxerces_tools::dom_signature(*decoded, false, true)) std::abort();
+    if (!accepted(document.erase(*item))) std::abort();
+}
 inline Outcome dom(const Options& options, std::span<const std::byte> bytes, std::uint32_t value, bool fragmented) {
     Outcome out;
     DomParser parser(options);
@@ -137,7 +177,7 @@ inline Outcome dom(const Options& options, std::span<const std::byte> bytes, std
     }
     if (const auto* xml=result->xml_declaration()) out.trace.accept(*xml);
     for (const auto& declaration : result->declarations()) out.trace.accept(declaration);
-    if (!fragmented) roundtrip(options, *result);
+    if (!fragmented) { roundtrip(options, *result); mutate(options, *result, value); }
     return out;
 }
 inline void check(const Options& options, std::span<const std::byte> bytes, std::uint32_t value) {
