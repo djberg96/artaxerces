@@ -1,0 +1,86 @@
+{
+  "recorded_date": "2026-11-29",
+  "baseline_commit": "d6c2787",
+  "source_sha256": {
+    "src/parser.cpp": "fbeade599ef795ab7d73852759b1f20c111ea81547e294d3e4a490cbcfaed1ed",
+    "include/artaxerces/parser.hpp": "1d7dc8e022e3c52bf8d09d61cb2397a901a2d5b7519aa664171899495b108df5",
+    "tests/parser_tests.cpp": "64d97f79d94f3ad1534f00390068b19769752c2e9c237bd898735891900927fc",
+    "tools/core_compare.py": "e4be00d1e170196cdde79a3222083f38ee7919f9b9d98d3121951d6575b8e56b",
+    "benchmarks/worker.cpp": "3707197d7f8045929169d02da54ffc5c04b1efb02adef8e4f92e1c98df3f5208",
+    "fuzz/harness.hpp": "36405defadfaecc7fa1bd446a64f97e940722a4a4749c3c2ce909b0c0a48a6d7"
+  },
+  "focused_tests": {
+    "release": "passed",
+    "address_and_undefined_behavior_sanitizers": "passed"
+  },
+  "conformance": {
+    "release_push": {
+      "pass": 3896,
+      "fail": 0,
+      "excluded": 17,
+      "informational": 38,
+      "output_checks": 711,
+      "profile_exclusions": 584
+    },
+    "single_byte_pull": {
+      "pass": 3896,
+      "fail": 0,
+      "excluded": 17,
+      "informational": 38,
+      "output_checks": 711,
+      "profile_exclusions": 584
+    },
+    "sanitizers": {
+      "pass": 3896,
+      "fail": 0,
+      "excluded": 17,
+      "informational": 38,
+      "output_checks": 711,
+      "profile_exclusions": 584
+    }
+  },
+  "differential": {
+    "seed": 1701,
+    "versions": {
+      "artaxerces": "0.1.0",
+      "libxml2": "2.15.4",
+      "xerces": "3.3.0"
+    },
+    "cases": 200,
+    "comparisons": 400,
+    "mismatches": 1,
+    "adjudicated": 1,
+    "unexplained": 0
+  },
+  "fuzz": {
+    "parser": {
+      "executions": 161895,
+      "seconds": 61,
+      "findings": 0
+    },
+    "external_resources": {
+      "executions": 38523,
+      "seconds": 61,
+      "findings": 0
+    }
+  },
+  "benchmarks": [
+    "reports/structured-optimization.json",
+    "reports/structured-wide-attributes.json",
+    "reports/structured-unicode-check.json",
+    "reports/structured-libraries.json",
+    "reports/structured-memory.json"
+  ],
+  "native_profiles": {
+    "baseline_commit": "d6c2787",
+    "before_source_sha256": "329b109503b1d3bead2fc767c3fff8116f9696a5e104ccc87639df88a6cb115f",
+    "after_source_sha256": "fbeade599ef795ab7d73852759b1f20c111ea81547e294d3e4a490cbcfaed1ed",
+    "files": [
+      "reports/profiles/structured-attributes-after.txt",
+      "reports/profiles/structured-attributes-before.txt",
+      "reports/profiles/structured-elements-before.txt",
+      "reports/profiles/structured-namespaces-before.txt"
+    ]
+  },
+  "remote_ci": "These are local macOS results; no remote CI run is asserted."
+}

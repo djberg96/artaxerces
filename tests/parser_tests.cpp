@@ -191,5 +191,65 @@ int main() {
         const auto reader = parse(xml, false, 31, true);
         CHECK(whole.ok && fragmented.ok && reader.ok && whole.trace == fragmented.trace && whole.trace == reader.trace);
     }
+    // Duplicate detection must cross the inline/hash boundary, including DTD
+    // defaults and different prefixes that resolve to the same expanded name.
+    for (unsigned count : {0u, 1u, 5u, 6u, 7u, 8u, 9u, 16u, 64u}) {
+        std::string declarations = "<!DOCTYPE r [<!ELEMENT r EMPTY><!ATTLIST r xmlns:p CDATA #IMPLIED xmlns:q CDATA #IMPLIED p:alias CDATA #IMPLIED q:alias CDATA 'default'";
+        std::string attrs;
+        for (unsigned i = 0; i < count; ++i) {
+            auto name = "a" + std::to_string(i);
+            declarations += ' ' + name + " CDATA #FIXED 'value'";
+            attrs += ' ' + name + "='value'";
+        }
+        declarations += ">]>";
+        const std::string prefix = declarations + "<r xmlns:p='urn:p' xmlns:q='urn:q'" + attrs;
+        const auto expected = parse(prefix + "/>", true);
+        CHECK(expected.ok && expected.trace.find("q:alias=default*") != std::string::npos);
+        for (bool validating : {false, true}) for (bool pull : {false, true}) for (std::size_t chunk : {1u, 17u, 8192u}) {
+            const auto good = parse(prefix + "/>", validating, chunk, pull);
+            CHECK(good.ok && good.trace == expected.trace);
+            const auto duplicate = parse(prefix + " xmlns:p='other'/>", validating, chunk, pull);
+            CHECK(!duplicate.ok && duplicate.code == ErrorCode::syntax);
+            if (count) {
+                const auto duplicate_last = parse(prefix + " a" + std::to_string(count - 1) + "='value'/>", validating, chunk, pull);
+                CHECK(!duplicate_last.ok && duplicate_last.code == ErrorCode::syntax);
+            }
+            const auto collision = parse(declarations + "<r xmlns:p='same' xmlns:q='same'" + attrs + " p:alias='explicit'/>", validating, chunk, pull);
+            CHECK(!collision.ok && collision.code == ErrorCode::namespace_error);
+        }
+    }
+    {
+        // Every event must start with clean metadata after declarations, tags,
+        // empty CDATA, comments and PIs, despite reusing the event object.
+        Options o(Validation::well_formed);
+        PushParser p(o, [](const Event& e) {
+            if (e.kind != EventKind::declaration) {
+                CHECK(e.declaration_kind == DeclarationKind::none && e.owner_name.empty() && e.enumeration.empty());
+                CHECK(!e.parameter && !e.external && !e.has_public_id && !e.has_system_id);
+            }
+            if (e.kind != EventKind::start_element) CHECK(e.attributes.empty());
+            if (e.kind == EventKind::comment || e.kind == EventKind::text) CHECK(e.name.empty() && e.local_name.empty() && e.namespace_uri.empty());
+            if (e.kind == EventKind::processing_instruction) CHECK(e.local_name.empty() && e.namespace_uri.empty());
+            return true;
+        });
+        CHECK(p.feed("<!DOCTYPE r [<!ELEMENT r ANY><!ENTITY e 'v'>]><r a='v'><![CDATA[]]><!--c--><?pi data?>text<a/><![CDATA[x]]></r>", true).has_value());
+    }
+    {
+        std::string xml = "<r";
+        for (unsigned i = 0; i < 20; ++i) xml += " a" + std::to_string(i) + "='v'";
+        xml += "/>";
+        bool succeeded = false;
+        for (std::size_t allowance = 0; allowance < 256 && !succeeded; ++allowance) {
+            FailingMemory memory(allowance);
+            try {
+                Options o(Validation::well_formed); o.memory = &memory;
+                PushParser p(o, [](const Event&) { return true; }); auto result = p.feed(xml, true);
+                succeeded = result.has_value();
+                if (!result) CHECK(result.error().code == ErrorCode::resource_limit);
+            } catch (const std::bad_alloc&) {}
+            CHECK(memory.live == 0);
+        }
+        CHECK(succeeded);
+    }
     std::cout << "Failures: " << failures << '\n'; return failures ? 1 : 0;
 }

@@ -22,6 +22,42 @@ struct StringHash {
 };
 template<class T> using StringMap = std::pmr::unordered_map<Str, T, StringHash, std::equal_to<>>;
 using StringSet = std::pmr::unordered_set<Str, StringHash, std::equal_to<>>;
+// Attribute lists are usually short. Keep borrowed keys on the stack for the
+// first eight entries, then use hashing to bound work on large/adversarial tags.
+// When the final count is known, size the hash table directly for larger lists.
+template<class Key, class Hash = std::hash<Key>> class SmallSet {
+    std::array<Key, 8> keys_{};
+    std::size_t size_ = 0;
+    std::optional<std::pmr::unordered_set<Key, Hash>> overflow_;
+    std::pmr::memory_resource* resource_;
+public:
+    explicit SmallSet(std::pmr::memory_resource* r, std::size_t expected = 0) : resource_(r) {
+        if (expected > keys_.size()) { overflow_.emplace(resource_); overflow_->reserve(expected); }
+    }
+    bool contains(const Key& key) const {
+        if (overflow_) return overflow_->contains(key);
+        return std::find(keys_.begin(), keys_.begin() + size_, key) != keys_.begin() + size_;
+    }
+    bool insert(const Key& key) {
+        if (overflow_) return overflow_->insert(key).second;
+        if (contains(key)) return false;
+        if (size_ < keys_.size()) { keys_[size_++] = key; return true; }
+        overflow_.emplace(resource_);
+        overflow_->reserve(size_ + 1);
+        overflow_->insert(keys_.begin(), keys_.end());
+        return overflow_->insert(key).second;
+    }
+};
+struct ExpandedName {
+    SV uri, local;
+    bool operator==(const ExpandedName&) const = default;
+};
+struct ExpandedNameHash {
+    std::size_t operator()(const ExpandedName& name) const noexcept {
+        auto h = std::hash<SV>{}(name.uri);
+        return h ^ (std::hash<SV>{}(name.local) + 0x9e3779b9u + (h << 6) + (h >> 2));
+    }
+};
 constexpr SV xml_uri = "http://www.w3.org/XML/1998/namespace";
 constexpr SV xmlns_uri = "http://www.w3.org/2000/xmlns/";
 struct Failure { Error error; };
@@ -887,12 +923,12 @@ void Engine::start_tag() {
     validity(declaration != static_cast<std::size_t>(-1) && declarations[declaration].declared, "Element type is undeclared");
     const ElementDecl* decl = declaration == static_cast<std::size_t>(-1) ? nullptr : &declarations[declaration];
     bool empty = false;
-    std::pmr::unordered_map<SV, std::size_t> provided(r);
+    SmallSet<SV> provided(r);
     for (;;) {
         bool separated = c.ws(); if (c.take("/>")) { empty = true; break; } if (c.take(">")) break;
         if (!separated) fail(ErrorCode::syntax, "Missing whitespace before attribute");
         auto attr_name = c.name(); check_name(attr_name); c.ws(); c.need("="); c.ws(); auto literal = c.literal();
-        if (!provided.emplace(attr_name, event.attributes.size()).second) fail(ErrorCode::syntax, "Duplicate attribute");
+        if (!provided.insert(attr_name)) fail(ErrorCode::syntax, "Duplicate attribute");
         event.attributes.emplace_back(r); auto& attr = event.attributes.back(); attr.name = attr_name; attr.value = normalize(literal, true); attr.type = "CDATA";
     }
     c.finish();
@@ -947,12 +983,11 @@ void Engine::start_tag() {
         }
     }
     expanded(name, event.local_name, event.namespace_uri);
-    std::pmr::unordered_set<Str> attr_keys(r);
+    SmallSet<ExpandedName, ExpandedNameHash> attr_keys(r, event.attributes.size());
     for (auto& attr : event.attributes) {
         if (options.namespaces && (attr.name == "xmlns" || attr.name.starts_with("xmlns:"))) { attr.namespace_uri = xmlns_uri; attr.local_name = attr.name == "xmlns" ? SV("xmlns") : SV(attr.name).substr(6); }
         else expanded(attr.name, attr.local_name, attr.namespace_uri, true);
-        Str key(attr.namespace_uri, r); key += '\0'; key += attr.local_name;
-        if (!attr_keys.insert(std::move(key)).second) fail(ErrorCode::namespace_error, "Duplicate expanded attribute name");
+        if (!attr_keys.insert({attr.namespace_uri, attr.local_name})) fail(ErrorCode::namespace_error, "Duplicate expanded attribute name");
     }
     elements.emplace_back(r); auto& open = elements.back(); open.name = name; open.declaration = declaration; open.namespace_start = ns_start;
     if (validating() && decl && decl->model.kind == Model::children) open.allowed = decl->model.first;
@@ -1048,13 +1083,12 @@ bool Engine::markup_complete(char32_t ch) {
     return ch == '>';
 }
 bool Engine::process_markup() {
-    reset_event(EventKind::text, token_location);
     if (token.starts_with("<!--")) {
         if (token.size() < 7) fail(ErrorCode::syntax, "Malformed comment delimiter");
         if (validating() && !elements.empty()) validity(declarations[elements.back().declaration].model.kind != Model::empty, "Comment in EMPTY content");
         SV content = SV(token).substr(4, token.size() - 7);
         if (content.find("--") != SV::npos || ends(content, "-")) fail(ErrorCode::syntax, "Double hyphen in XML comment");
-        event.kind = EventKind::comment; event.text = content; prolog_touched = true;
+        reset_event(EventKind::comment, token_location); event.text = content; prolog_touched = true;
     } else if (token.starts_with("<![CDATA[")) {
         if (elements.empty()) fail(ErrorCode::syntax, "CDATA outside document element");
         if (validating()) { auto kind = declarations[elements.back().declaration].model.kind; validity(kind != Model::empty && kind != Model::children, "CDATA in EMPTY or element-only content"); }
@@ -1063,6 +1097,7 @@ bool Engine::process_markup() {
         return emit_text();
     } else if (token.starts_with("<?")) {
         if (validating() && !elements.empty()) validity(declarations[elements.back().declaration].model.kind != Model::empty, "PI in EMPTY content");
+        reset_event(EventKind::processing_instruction, token_location);
         parse_pi();
     }
     else if (token.starts_with("<!DOCTYPE")) parse_doctype();

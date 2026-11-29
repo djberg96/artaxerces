@@ -113,3 +113,60 @@ A fresh [cross-library text comparison](../reports/text-after.json), using the e
 | xerces | 270.42 |
 
 These are text-workload results, not a claim about all XML workloads. Tracked streaming allocation is now **49,296 bytes (48.1 KiB)** at all three input targets (1, 16, and 256 MiB). This is about 3.9 KiB above the original snapshot because buffer growth changed; it remains independent of document length. Grammar and identity-table measurements remain in the [updated memory report](../reports/memory-after.json).
+
+## Structured XML optimization
+
+The next optimization compares the parser at `d6c2787` with the changed source, using frozen before/after executables. Native one-second samples on approximately 128 MiB element, attribute, and namespace fixtures identified character-by-character markup processing, event-field copying/resetting, and temporary attribute-set allocations. The [before](../reports/profiles/structured-attributes-before.txt) and [after](../reports/profiles/structured-attributes-after.txt) attribute profiles retain the call stacks; profiling runs are separate from the timings below.
+
+The change removes a redundant event reset and keeps up to eight temporary duplicate-detection keys on the stack. Larger lists use PMR hash sets. When the complete attribute count is known, the set reserves its table directly; this avoids an expensive transition just above the cutoff. Expanded-name keys borrow the URI and local name instead of allocating and concatenating a string. The public API is unchanged.
+
+The [standard workload comparison](../reports/structured-optimization.json) uses one warmup per version and five interleaved samples in randomized order. It covers all eight workloads at approximately 1 and 16 MiB in both validation modes, and checks matching event digests. DTD-validating results at approximately 16 MiB:
+
+| Workload | Before MiB/s | After MiB/s | Speed ratio |
+|---|---:|---:|---:|
+| text | 619.95 | 617.03 | 0.995× |
+| elements | 35.70 | 37.69 | 1.056× |
+| attributes | 40.50 | 50.16 | 1.239× |
+| namespaces | 38.29 | 49.94 | 1.304× |
+| unicode | 178.74 | 180.78 | 1.011× |
+| nesting | 41.35 | 43.86 | 1.061× |
+| entities | 28.87 | 28.86 | 1.000× |
+| dtd | 39.67 | 48.84 | 1.231× |
+
+The [wide-attribute comparison](../reports/structured-wide-attributes.json) separately tests approximately 4 MiB documents containing repeated tags with equal-length attribute names. Five interleaved samples are retained per version and validation mode. DTD-validating speed ratios:
+
+| Attributes per tag | Speed ratio |
+|---|---:|
+| 8 | 1.137× |
+| 9 | 1.037× |
+| 16 | 1.034× |
+| 32 | 1.013× |
+| 64 | 1.041× |
+| 256 | 1.048× |
+
+A [nine-sample Unicode check](../reports/structured-unicode-check.json) investigates variation in the standard run; its DTD-validating ratio is 1.003×. Small timing differences should be assessed with the retained samples and standard deviations.
+
+The [fresh library comparison](../reports/structured-libraries.json) uses the same adapters, digest work, streaming mode, 16 MiB inputs, DTD validation, one warmup and five timed samples. These are complete parse-and-consume measurements on this macOS machine:
+
+| Workload | Artaxerces MiB/s | libxml2 reader MiB/s | Xerces SAX2 MiB/s | Artaxerces / Xerces |
+|---|---:|---:|---:|---:|
+| elements | 37.53 | 49.68 | 54.47 | 0.689× |
+| attributes | 51.39 | 55.46 | 52.57 | 0.978× |
+| namespaces | 47.80 | 56.71 | 63.10 | 0.757× |
+| nesting | 41.21 | 59.22 | 66.70 | 0.618× |
+| dtd | 51.48 | 63.07 | 70.34 | 0.732× |
+
+The attribute fixture's tracked allocation count falls from 3,813,006 to 41; this removes allocation churn rather than trading a large retained buffer for speed. The [new memory sweep](../reports/structured-memory.json) again measures **49,296 requested parser bytes (48.1 KiB)** for streaming text at 1, 16, and 256 MiB. Peak requested bytes decrease slightly on the attribute-bearing structured fixtures and wide-attribute cases. These heap counters exclude stack storage, including the bounded inline key arrays. Grammar and identity tables still grow with retained information.
+
+All 3,896 conformance cases and 711 output comparisons pass in release push, single-byte pull, and sanitizer runs. Differential checks have zero unexplained disagreements; new allocation-failure, duplicate/default/namespace, and event-metadata regressions pass. [Structured verification](../reports/structured-verification.json) records source hashes and the final fuzz campaigns. No remote CI result is implied.
+
+Character-by-character markup decoding remains prominent in the after profile. It is the next measured target; a faster ASCII markup path would need to preserve token boundaries, Unicode validation, newline handling, and source coordinates.
+
+Reproduce the before/after measurements after preserving a release binary and `parser.cpp` from the baseline commit:
+
+```sh
+python3 tools/core_compare.py --before .cache/structured-before/artaxerces-bench --before-commit d6c2787 --output reports/structured-optimization.json
+python3 tools/core_compare.py --before .cache/structured-before/artaxerces-bench --before-commit d6c2787 --workloads '' --attribute-counts 8,9,16,32,64,256 --sizes 4194304 --output reports/structured-wide-attributes.json
+python3 tools/benchmark.py --sizes 16777216 --workloads elements,attributes,namespaces,nesting,dtd --modes stream --validation dtd --repeats 5 --output reports/structured-libraries.json
+python3 tools/memory.py --output reports/structured-memory.json
+```
