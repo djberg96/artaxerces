@@ -595,4 +595,66 @@ TEST_CASE("parser.pull_reader.move_preserves_progress") {
     CHECK(ended && text == "text");
 }
 
+static Parsed parse_external(std::string_view document, std::string dtd, bool valid) {
+    Options options(valid ? Validation::dtd : Validation::well_formed);
+    options.resolver = [dtd = std::move(dtd)](const ResourceRequest&) -> Result<ResolvedSource> {
+        return ResolvedSource{std::make_unique<StringSource>(dtd), "memory:/e.dtd"};
+    };
+    Parsed parsed{true, ErrorCode::syntax, {}, {}};
+    PushParser parser(options, [&](const Event& event) { record(parsed.trace, event); return true; });
+    auto result = parser.feed(document, true);
+    if (!result) { parsed.ok = false; parsed.code = result.error().code; }
+    return parsed;
+}
+
+TEST_CASE("parser.conditional_sections") {
+    const std::string_view document = "<!DOCTYPE r SYSTEM 'e.dtd'><r/>";
+    for (bool valid : {false, true}) {
+        const auto included = parse_external(document, "<![INCLUDE[<!ELEMENT r EMPTY>]]>\n", valid);
+        CHECK(included.ok);
+        const auto ignored = parse_external("<!DOCTYPE r SYSTEM 'e.dtd'><r><a/></r>",
+            "<![IGNORE[<!ELEMENT r EMPTY>]]>\n<!ELEMENT r ANY><!ELEMENT a EMPTY>\n", valid);
+        CHECK(ignored.ok);
+        const auto nested = parse_external("<!DOCTYPE r SYSTEM 'e.dtd'><r><a/></r>",
+            "<![IGNORE[<![INCLUDE[<!ELEMENT r EMPTY>]]>]]>\n<!ELEMENT r ANY><!ELEMENT a EMPTY>\n", valid);
+        CHECK(nested.ok);
+        const auto in_pe = parse_external(document, "<!ENTITY % pe \"<![INCLUDE[<!ELEMENT r EMPTY>]]>\">\n%pe;\n", valid);
+        CHECK(in_pe.ok);
+        const auto nested_pe = parse_external("<!DOCTYPE r SYSTEM 'e.dtd'><r><a/></r>",
+            "<!ENTITY % inner \"<!ELEMENT a EMPTY>\">\n<!ENTITY % outer \"<![INCLUDE[%inner;<!ELEMENT r ANY>]]>\">\n%outer;\n", valid);
+        CHECK(nested_pe.ok);
+        const auto ignore_split = parse_external(document, "<!ENTITY % start \"<![IGNORE[\">\n%start;\nnot a declaration\n]]>\n<!ELEMENT r EMPTY>\n", valid);
+        CHECK(!ignore_split.ok && ignore_split.code == ErrorCode::syntax);
+        const auto include_split = parse_external("<!DOCTYPE r SYSTEM 'e.dtd'><r>&e;</r>", "<!ENTITY % start \"<![INCLUDE[\">\n%start;\n<!ENTITY e \"pwned\">\n]]>\n", valid);
+        CHECK(!include_split.ok && include_split.code == ErrorCode::syntax && include_split.trace.find("pwned") == std::string::npos);
+        const auto truncated = parse_external(document, "<![INCLUDE", valid);
+        CHECK(!truncated.ok && truncated.code == ErrorCode::syntax);
+        const auto truncated_ignore = parse_external(document, "<!ELEMENT doc (#PCDATA)>\r\n<![ IGNORE \r\n", valid);
+        CHECK(!truncated_ignore.ok && truncated_ignore.code == ErrorCode::syntax);
+    }
+    CHECK(!parse("<!DOCTYPE r [<![INCLUDE[<!ELEMENT r ANY>]]> ]><r/>").ok);
+    // The '[' delimiter alone may come from a parameter entity. That is a validity
+    // constraint, so a non-validating parse still accepts the section.
+    const auto keyword_split = "<!ENTITY % e \"INCLUDE[\">\n<!ELEMENT r EMPTY>\n<![ %e; ]]>\n";
+    CHECK(parse_external(document, keyword_split, false).ok);
+    const auto keyword_split_dtd = parse_external(document, keyword_split, true);
+    CHECK(!keyword_split_dtd.ok && keyword_split_dtd.code == ErrorCode::validity);
+}
+
+TEST_CASE("parser.parameter_entity_group_nesting") {
+    const auto element_split = "<!ENTITY % open \"(\">\n<!ENTITY % close \")\">\n<!ELEMENT r %open;a%close;>\n<!ELEMENT a EMPTY>\n";
+    CHECK(parse_external("<!DOCTYPE r SYSTEM 'e.dtd'><r><a/></r>", element_split, false).ok);
+    const auto element_dtd = parse_external("<!DOCTYPE r SYSTEM 'e.dtd'><r><a/></r>", element_split, true);
+    CHECK(!element_dtd.ok && element_dtd.code == ErrorCode::validity);
+    const auto attribute_split = "<!ELEMENT r EMPTY>\n<!ENTITY % open \"(\">\n<!ENTITY % close \")\">\n<!ATTLIST r a %open; yes | no %close; \"yes\">\n";
+    CHECK(parse_external("<!DOCTYPE r SYSTEM 'e.dtd'><r a='yes'/>", attribute_split, false).ok);
+    const auto attribute_dtd = parse_external("<!DOCTYPE r SYSTEM 'e.dtd'><r a='yes'/>", attribute_split, true);
+    CHECK(!attribute_dtd.ok && attribute_dtd.code == ErrorCode::validity);
+    const auto notation_split = "<!NOTATION n SYSTEM 'n'>\n<!ELEMENT r EMPTY>\n<!ENTITY % open \"(\">\n<!ENTITY % close \")\">\n<!ATTLIST r a NOTATION %open; n %close; #IMPLIED>\n";
+    const auto notation_dtd = parse_external("<!DOCTYPE r SYSTEM 'e.dtd'><r a='n'/>", notation_split, true);
+    CHECK(!notation_dtd.ok && notation_dtd.code == ErrorCode::validity);
+    const auto whole_group = "<!ELEMENT r EMPTY>\n<!ENTITY % names \"(yes|no)\">\n<!ATTLIST r a %names; \"yes\">\n";
+    CHECK(parse_external("<!DOCTYPE r SYSTEM 'e.dtd'><r a='no'/>", whole_group, true).ok);
+}
+
 int main(int argc, char** argv) { return test::run(argc, argv); }

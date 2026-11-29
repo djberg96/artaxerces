@@ -601,7 +601,8 @@ class DtdParser {
         Frame(SV v, SV id, SV n, bool ext, bool pe, std::size_t seq, std::pmr::memory_resource* r)
           : value(v, r), identity(id, r), name(n, r), serial(seq), external(ext), parameter(pe), origin(r) {}
     };
-    Engine& e; Vec<Frame> frames; Vec<std::size_t> conditional_origins; Location last_location; std::size_t serial = 0, conditionals = 0;
+    struct Section { std::size_t serial; bool declsep; };
+    Engine& e; Vec<Frame> frames; Vec<Section> conditional_origins; Location last_location; std::size_t serial = 0, conditionals = 0;
     Location current_location() const {
         if (frames.empty()) return last_location;
         const auto& f = frames.back(); return {std::string(f.identity), f.origin.offset, f.origin.line, f.origin.column};
@@ -648,6 +649,21 @@ class DtdParser {
         if (ent->external) set_origin(frames.back(), e.external_origin);
         else { auto& origin = frames.back().origin; origin.offset = reference_location.byte_offset; origin.line = reference_location.line; origin.column = reference_location.column; }
         if (padding) { frames.back().padding = 1; for (auto& g : frames.back().origin.gaps) ++g.position; }
+    }
+    bool section_open(std::size_t origin) const {
+        return std::any_of(frames.begin(), frames.end(), [&](const Frame& frame) { return frame.serial == origin; });
+    }
+    // A DeclSep parameter entity must expand to complete external-subset markup,
+    // so its conditional section cannot survive that frame. A delimiter that
+    // itself occupies some other DeclSep entity is the same well-formedness
+    // error. Splitting a delimiter through a parameter entity in the section
+    // header is only the validity constraint Proper Conditional Section/PE Nesting.
+    void conditional_boundary(std::size_t origin, bool origin_declsep) {
+        if (frames.empty()) fail(ErrorCode::syntax, "Unterminated conditional section");
+        if (frames.back().serial == origin) return;
+        if ((origin_declsep && !section_open(origin)) || frames.back().declsep)
+            fail(ErrorCode::syntax, "Parameter entity at declaration separator is not balanced");
+        e.validity(false, "Conditional section crosses parameter entity boundary");
     }
     void external_id(Cursor& c, Entity& ent, bool notation = false) {
         if (c.take("SYSTEM")) { ent.has_system = true; c.require_ws(); ent.system = c.literal(); }
@@ -737,6 +753,8 @@ public:
         frames.emplace_back(value, identity, "", external, false, ++serial, e.r); set_origin(frames.back(), source_origin);
         try {
         while (peek()) {
+            if (!conditional_origins.empty() && conditional_origins.back().declsep && !section_open(conditional_origins.back().serial))
+                fail(ErrorCode::syntax, "Parameter entity at declaration separator is not balanced");
             if (ws()) continue;
             if (peek() == '%') { expand(true, true); continue; }
             if (at("<!--")) {
@@ -758,20 +776,34 @@ public:
                 e.dtd_misc.emplace_back(EventKind::processing_instruction, target, pc.s.substr(pc.i), e.r); continue;
             }
             if (at("<![")) {
-                auto conditional_origin = frames.back().serial;
+                const auto conditional_origin = frames.back().serial;
+                const bool opener_declsep = frames.back().declsep;
                 bool ext = frames.back().external; if (!ext) fail(ErrorCode::syntax, "Conditional section in internal subset");
                 need("<!["); ws(); if (peek() == '%') expand(true); ws();
                 bool include = take("INCLUDE"); if (!include) need("IGNORE"); ws();
-                // Whitespace can exhaust the input stack; require '[' before accessing its frame.
-                need("["); e.validity(frames.back().serial == conditional_origin, "Conditional section crosses parameter entity boundary");
-                if (include) { conditional_origins.push_back(conditional_origin); if (++conditionals > e.options.limits.element_depth) fail(ErrorCode::resource_limit, "Conditional section depth exceeded"); }
-                else {
+                // Whitespace can exhaust the input stack; require '[' before reading its frame.
+                need("["); conditional_boundary(conditional_origin, opener_declsep);
+                if (include) {
+                    conditional_origins.push_back({conditional_origin, opener_declsep});
+                    if (++conditionals > e.options.limits.element_depth) fail(ErrorCode::resource_limit, "Conditional section depth exceeded");
+                } else {
                     std::size_t nesting = 1;
-                    while (nesting) { if (take("<![")) ++nesting; else if (take("]]>")) --nesting; else if (!get()) fail(ErrorCode::syntax, "Unterminated ignored conditional section"); }
+                    while (nesting) {
+                        pop();
+                        conditional_boundary(conditional_origin, opener_declsep);
+                        if (take("<![")) ++nesting;
+                        else if (take("]]>")) --nesting;
+                        else if (!get()) fail(ErrorCode::syntax, "Unterminated ignored conditional section");
+                    }
                 }
                 continue;
             }
-            if (at("]]>")) { if (!conditionals) fail(ErrorCode::syntax, "Unexpected conditional-section end"); e.validity(frames.back().serial == conditional_origins.back(), "Conditional section crosses parameter entity boundary"); conditional_origins.pop_back(); need("]]>"); --conditionals; continue; }
+            if (at("]]>")) {
+                if (!conditionals) fail(ErrorCode::syntax, "Unexpected conditional-section end");
+                const auto opener = conditional_origins.back();
+                conditional_boundary(opener.serial, opener.declsep);
+                conditional_origins.pop_back(); need("]]>"); --conditionals; continue;
+            }
             if (!at("<!")) fail(ErrorCode::syntax, "Expected DTD declaration");
             const auto origin = frames.back().serial;
             const bool origin_declsep = frames.back().declsep;
@@ -794,7 +826,7 @@ public:
                     if (decl.starts_with("<!ENTITY")) {
                         Cursor prefix(SV(decl).substr(0, decl.size() - 1)); prefix.need("<!ENTITY"); prefix.require_ws(); if (prefix.take("%")) prefix.require_ws(); prefix.name(); prefix.ws(); entity_literal = prefix.done();
                     }
-                } else if (ch == '(' && decl.starts_with("<!ELEMENT")) groups.push_back(end_origin);
+                } else if (ch == '(' && (decl.starts_with("<!ELEMENT") || decl.starts_with("<!ATTLIST"))) groups.push_back(end_origin);
                 else if (ch == ')' && !groups.empty()) { e.validity(groups.back() == end_origin, "Content-model group crosses parameter entity boundaries"); groups.pop_back(); }
                 else if (ch == '>') { if (origin_declsep && origin != end_origin) fail(ErrorCode::syntax, "Parameter entity at declaration separator is not balanced"); e.validity(origin == end_origin, "Declaration crosses parameter entity boundaries"); break; }
             }
