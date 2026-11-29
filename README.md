@@ -203,4 +203,6 @@ cmake --install build-release --prefix /your/install/prefix
 
 Consumers use `find_package(artaxerces CONFIG REQUIRED)` and link `artaxerces::artaxerces`. Public declarations are in [parser.hpp](include/artaxerces/parser.hpp), [dom.hpp](include/artaxerces/dom.hpp), and [serializer.hpp](include/artaxerces/serializer.hpp).
 
+MSVC consumers must use `_ITERATOR_DEBUG_LEVEL=0` to match the library's public container ABI. The CMake target propagates this automatically. This setting allows allocation failures from bounded PMR resources to be handled safely; see [Windows build details](docs/testing.md#github-actions).
+
 Normative references: [XML 1.0 Fifth Edition](https://www.w3.org/TR/xml/) and [Namespaces in XML 1.0 Third Edition](https://www.w3.org/TR/xml-names/).

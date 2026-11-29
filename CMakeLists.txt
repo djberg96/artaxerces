@@ -16,6 +16,11 @@ target_include_directories(artaxerces PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_S
 set_target_properties(artaxerces PROPERTIES CXX_EXTENSIONS OFF WINDOWS_EXPORT_ALL_SYMBOLS ON)
 if(MSVC)
   target_compile_options(artaxerces PRIVATE /W4 /permissive-)
+  # MSVC's checked iterators allocate proxy objects through the container's
+  # allocator, including in noexcept empty constructors and moves. A bounded
+  # PMR resource can fail those allocations and terminate instead of throwing.
+  # This also affects public PMR containers, so consumers need the same ABI.
+  target_compile_definitions(artaxerces PUBLIC _ITERATOR_DEBUG_LEVEL=0)
 else()
   target_compile_options(artaxerces PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()

@@ -93,7 +93,7 @@ jobs:
         run: cmake --build build --config "$BUILD_TYPE" --parallel 2
       - name: CTest, Expat, benchmark adapters, and installed consumer
         working-directory: build
-        run: ctest -C "$BUILD_TYPE" --output-on-failure --no-tests=error --output-junit ctest.xml
+        run: ctest -C "$BUILD_TYPE" --output-on-failure --no-tests=error --timeout 180 --output-junit ctest.xml
       - name: W3C push, single-byte pull, DOM, and serialization
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
