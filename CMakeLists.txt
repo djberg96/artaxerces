@@ -52,6 +52,12 @@ if(BUILD_TESTING)
         --binary $<TARGET_FILE:artaxerces-roundtrip-tests>
         --output ${CMAKE_CURRENT_BINARY_DIR}/roundtrip-expat.json)
     set_tests_properties(roundtrip.expat_reference PROPERTIES LABELS roundtrip)
+    foreach(case utf8_canonical_output utf8_rejection_diagnostic invalid_checker_output manifest_path_correction)
+      add_test(NAME conformance.${case}
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/conformance_tests.py
+          ConformanceTests.test_${case})
+      set_tests_properties(conformance.${case} PROPERTIES LABELS conformance)
+    endforeach()
   endif()
   add_executable(artaxerces-benchmark-tests tests/benchmark_tests.cpp)
   target_link_libraries(artaxerces-benchmark-tests PRIVATE artaxerces)

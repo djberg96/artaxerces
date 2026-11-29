@@ -31,6 +31,26 @@ def fetch(destination):
     return destination / 'xmlconf'
 
 
+def manifest_test_path(root, base, uri):
+    path = base / uri
+    # Use URI-style separators for the archive's known stale xml:base on every OS.
+    if path.relative_to(root).as_posix().startswith('eduni/namespaces/misc/'):
+        return (root / 'eduni/misc' / uri,
+                '20130923 manifest points to eduni/namespaces/misc; files are in eduni/misc')
+    return path, None
+
+
+def checker_result(command):
+    # The checker emits UTF-8 JSON. Capture bytes so Windows' ANSI code page
+    # cannot decode (or silently corrupt) canonical XML and diagnostics.
+    proc = subprocess.run(command, capture_output=True, timeout=10)
+    try:
+        return json.loads(proc.stdout)
+    except ValueError:
+        diagnostic = (proc.stderr or proc.stdout).decode('utf-8', errors='backslashreplace')
+        return dict(ok=False, code='harness_failure', message=diagnostic, exit_code=proc.returncode)
+
+
 def manifest(root):
     builder = ET.TreeBuilder()
     def configure(parser, path):
@@ -56,12 +76,7 @@ def manifest(root):
     def walk(node, base):
         base = base / node.get('xml:base', '')
         if node.tag == 'TEST':
-            path = base / node.attrib['URI']
-            correction = None
-            # The pinned archive's root manifest has a stale xml:base for ht-bh.xml.
-            if str(path.relative_to(root)).startswith('eduni/namespaces/misc/'):
-                correction = '20130923 manifest points to eduni/namespaces/misc; files are in eduni/misc'
-                path = root / 'eduni/misc' / node.attrib['URI']
+            path, correction = manifest_test_path(root, base, node.attrib['URI'])
             yield dict(node.attrib, path=str(path), output_path=str(base / node.attrib['OUTPUT']) if 'OUTPUT' in node.attrib else None, manifest_correction=correction, description=' '.join(''.join(node.itertext()).split()))
         for child in node:
             yield from walk(child, base)
@@ -108,9 +123,7 @@ def main():
         output = test.get('OUTPUT')
         if output: cmd.append('--canonical')
         cmd.append(test['path'])
-        proc = subprocess.run(cmd, text=True, capture_output=True, timeout=10)
-        try: actual = json.loads(proc.stdout)
-        except ValueError: actual = dict(ok=False, code='harness_failure', message=proc.stderr or proc.stdout, exit_code=proc.returncode)
+        actual = checker_result(cmd)
         canonical = actual.pop('canonical', None)
         output_matches = None
         if actual['ok'] and output:
@@ -137,7 +150,7 @@ def main():
     summary['output_checks'] = sum(r['output_matches'] is not None for r in results)
     report = dict(suite=URL, sha256=SHA256, profile='XML 1.0 Fifth Edition; Namespaces 1.0 Third Edition; UTF-8/UTF-16', chunk=args.chunk, pull=args.pull, dom=args.dom, roundtrip=args.roundtrip, summary=summary, exclusions=exclusions, results=results)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2) + '\n')
+    args.output.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(dict(summary, profile_exclusions=len(exclusions), report=str(args.output))))
     return bool(summary['fail'])
 

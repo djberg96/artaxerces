@@ -64,6 +64,8 @@ An independent Python Expat parser reads the suite manifest and its entities. Ed
 
 The pinned archive contains a stale `xml:base` for the `ht-bh.xml` group: `eduni/namespaces/misc/` instead of `eduni/misc/`. The harness records that exact path correction in its results. It does not skip those tests.
 
+The runner reads checker JSON as bytes, preserving UTF-8 canonical output and diagnostics regardless of the host's default text encoding. Manifest correction checks use URI-style separators on Windows and Unix. `ctest --preset debug -L conformance` runs four runner regressions covering UTF-8 output under a simulated Windows code page, rejection diagnostics, malformed checker output, and Windows/POSIX manifest paths.
+
 Operational failures, crashes, resource-limit rejections, and resolver failures cannot count as expected syntax/validity rejections. Cases with expected output also compare byte-for-byte historical Second Canonical Form, including normalized text/defaults, PIs, and notation declarations. This test representation is distinct from modern XML C14N.
 
 The runner exits nonzero on any unexpected result. Its JSON includes the full case list, exclusions, output-check results, and parser diagnostics. Example alternate build: `--binary build-release/artaxerces-check --output build-release/conformance.json`.
