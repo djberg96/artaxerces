@@ -30,16 +30,16 @@ jobs:
           python-version: '3.12'
       - name: Configure GCC
         if: matrix.compiler == 'gcc'
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DARTAXERCES_BENCHMARKS=OFF
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DARTAXERCES_BENCHMARKS=ON
       - name: Configure Clang
         if: matrix.compiler == 'clang'
         run: |
           sudo apt-get update
           sudo apt-get install -y clang libc++-dev libc++abi-dev
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DARTAXERCES_BENCHMARKS=OFF
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DARTAXERCES_BENCHMARKS=ON
       - name: Configure Apple Clang or MSVC
         if: matrix.compiler == 'appleclang' || matrix.compiler == 'msvc'
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DARTAXERCES_BENCHMARKS=OFF
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DARTAXERCES_BENCHMARKS=ON
       - run: cmake --build build --config Release --parallel
       - run: ctest --test-dir build -C Release --output-on-failure
       - name: W3C push, single-byte pull, and DOM

@@ -16,7 +16,8 @@ def main():
     args = ap.parse_args()
     binary = str(args.binary.resolve())
     versions = json.loads(subprocess.check_output([binary, '--list'], text=True))
-    if len(versions) < 2: raise SystemExit('Install libxml2 or Xerces development files to run differential tests')
+    if not any(engine in versions for engine in ('libxml2', 'xerces')):
+        raise SystemExit('Install libxml2 or Xerces development files to run differential tests')
     fixtures = [
         b"<!DOCTYPE r [<!ELEMENT r (a*)><!ELEMENT a (#PCDATA)><!ATTLIST a x CDATA 'default'>]><r><a x='&lt;&#9;&amp;'>one</a><a/></r>",
         b"<!DOCTYPE r [<!ELEMENT r (#PCDATA)><!ENTITY word 'hello &amp; goodbye'>]><r>&word;<![CDATA[more text]]>]]&gt;</r>",

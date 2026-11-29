@@ -48,7 +48,28 @@ int main() {
 
 Feed arbitrary byte chunks and mark the last feed `final=true`. UTF-8, UTF-16, references, and markup can span feeds. Select `Validation::well_formed` when DTD validity checking is unnecessary. Namespace processing defaults to enabled.
 
-`PullReader` accepts an application-defined `ByteSource`; `next()` returns a borrowed event, an error, or `nullptr` at EOF. Both interfaces use the same resumable parser core. See [the API and implementation notes](docs/design.md).
+## Pull interface
+
+`PullReader` accepts an owning, application-defined `ByteSource`. The application controls when to request each event:
+
+```cpp
+#include <artaxerces/parser.hpp>
+#include <iostream>
+#include <utility>
+
+artaxerces::Result<void> print_text(std::unique_ptr<artaxerces::ByteSource> source) {
+    using namespace artaxerces;
+    PullReader reader(Options{Validation::well_formed}, std::move(source));
+    for (;;) {
+        auto event = reader.next();
+        if (!event) return std::unexpected(std::move(event.error()));
+        if (!*event) return {}; // EOF, following one end_document event
+        if ((*event)->kind == EventKind::text) std::cout << (*event)->text;
+    }
+}
+```
+
+Events are borrowed until the next `next()` call. Text may arrive in bounded fragments, including within one XML text node. Both interfaces use the same resumable parser core, validation, resolvers, and resource limits. See [the API and implementation notes](docs/design.md).
 
 ## DOM interface
 
@@ -95,6 +116,8 @@ python3 tools/differential.py
 python3 tools/benchmark.py --sizes 1024,1048576 --repeats 3
 python3 tools/memory.py
 ```
+
+Benchmark adapter `artaxerces` uses the push interface; `artaxerces-pull` uses `PullReader`. For a focused pull comparison, run `python3 tools/benchmark.py --engines artaxerces-pull,libxml2 --sizes 1048576 --modes stream --repeats 3`. Reports label each API explicitly; libxml2's reader returns complete text-node values, while Artaxerces pull events can contain text fragments. The memory runner measures RSS without allocator hooks and retains allocation counters from a separate instrumented process.
 
 The W3C runner checks XML 1.0 Fifth Edition and Namespaces 1.0 Third Edition, distinguishes optional encodings and specification editions, and compares expected historical canonical output. No unexpected failures are permitted. Details and reproducible commands are in [testing](docs/testing.md); recorded results and measurement limits are in [measurements](docs/measurements.md). The [dense-entity investigation](docs/entity-investigation.md) explains the Xerces outlier and provides a standalone reproducer.
 

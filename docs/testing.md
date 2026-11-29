@@ -2,7 +2,9 @@
 
 Run `ctest --test-dir build --output-on-failure` after configuring and building. The focused tests exercise push/pull equivalence across all fixed chunk sizes for representative documents, UTF-16 byte splits, namespaces and scope restoration, defaults and content models, entity recursion/balancing, truncation, source diagnostics, resolver failures, cancellation, resource limits, allocation-failure cleanup, and streaming allocation growth.
 
-Each named `TEST_CASE` is registered individually with CTest and labeled `parser` or `dom`. Names are discovered from the test source during CMake configuration; adding or renaming a case triggers configuration on the next build. Input-chunk and allocation-failure sweeps remain loops within the case for the behavior they exercise. Failures identify the case, source file, line, and failed expression.
+Each named `TEST_CASE` is registered individually with CTest and labeled `parser`, `dom`, or `benchmark`. Names are discovered from the test source during CMake configuration; adding or renaming a case triggers configuration on the next build. Input-chunk and allocation-failure sweeps remain loops within the case for the behavior they exercise. Failures identify the case, source file, line, and failed expression.
+
+Focused `parser.pull_reader.*` cases cover lazy reads, source ownership, repeated EOF, sticky source errors, missing input, bounded text fragments/memory, and moves during parsing. `benchmark.allocations.*` checks realloc data preservation, logical allocation peaks, alignment, failure behavior, and zero-size/null requests. These allocation tests run even when benchmark executables are disabled. With benchmarks and a Python interpreter enabled, `benchmark.push_pull_adapters` also verifies the two Artaxerces adapters across every generated workload, both input modes, both validation modes, and native/instrumented samples; the runner performs DTD acceptance/rejection self-tests before comparison.
 
 ```sh
 ctest --preset debug -N                              # List cases without running them.

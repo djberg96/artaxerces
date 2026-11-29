@@ -499,4 +499,100 @@ TEST_CASE("parser.grammar_allocation_failure_sweep") {
     CHECK(succeeded);
 }
 
+TEST_CASE("parser.pull_reader.lazy_reads_and_eof") {
+    struct ObservedSource final : ByteSource {
+        StringSource source{"<r/>"};
+        std::size_t& reads;
+        bool& destroyed;
+        ObservedSource(std::size_t& count, bool& dead) : reads(count), destroyed(dead) {}
+        ~ObservedSource() override { destroyed = true; }
+        Result<std::size_t> read(std::span<std::byte> out) override { ++reads; return source.read(out); }
+    };
+    std::size_t reads = 0;
+    bool destroyed = false;
+    {
+        PullReader reader(Options{Validation::well_formed}, std::make_unique<ObservedSource>(reads, destroyed));
+        CHECK(reads == 0 && !destroyed);
+        auto event = reader.next();
+        CHECK(event && *event && (*event)->kind == EventKind::start_document && reads == 0);
+        for (auto kind : {EventKind::start_element, EventKind::end_element, EventKind::end_document}) {
+            event = reader.next();
+            CHECK(event && *event && (*event)->kind == kind);
+        }
+        const auto reads_at_end = reads;
+        CHECK(reads_at_end > 0);
+        for (unsigned i = 0; i < 3; ++i) { event = reader.next(); CHECK(event && !*event && reads == reads_at_end); }
+        CHECK(!destroyed);
+    }
+    CHECK(destroyed);
+}
+
+TEST_CASE("parser.pull_reader.source_error_is_sticky") {
+    struct ErrorSource final : ByteSource {
+        std::size_t& reads;
+        explicit ErrorSource(std::size_t& count) : reads(count) {}
+        Result<std::size_t> read(std::span<std::byte>) override {
+            ++reads;
+            return std::unexpected(Error{ErrorCode::io, "read failed", {"source.xml", 42, 3, 4}, {"external"}});
+        }
+    };
+    std::size_t reads = 0;
+    PullReader reader(Options{Validation::well_formed}, std::make_unique<ErrorSource>(reads));
+    auto event = reader.next();
+    CHECK(event && *event && (*event)->kind == EventKind::start_document);
+    for (unsigned i = 0; i < 3; ++i) {
+        event = reader.next();
+        CHECK(!event && event.error().code == ErrorCode::io && event.error().message == "read failed");
+        CHECK(!event && event.error().location.source == "source.xml" && event.error().location.byte_offset == 42);
+        CHECK(!event && event.error().entity_context == std::vector<std::string>{"external"});
+        CHECK(reads == 1);
+    }
+}
+
+TEST_CASE("parser.pull_reader.missing_source") {
+    PullReader reader(Options{Validation::well_formed}, nullptr);
+    const auto event = reader.next();
+    CHECK(!event && event.error().code == ErrorCode::invalid_state);
+}
+
+TEST_CASE("parser.pull_reader.bounded_text_memory") {
+    const std::string text(1024 * 1024, 'x');
+    Options options(Validation::well_formed);
+    options.limits.live_bytes = 64 * 1024;
+    PullReader reader(options, std::make_unique<StringSource>("<r>" + text + "</r>"));
+    std::size_t total = 0, chunks = 0;
+    for (;;) {
+        auto event = reader.next();
+        CHECK(event.has_value()); if (!event || !*event) break;
+        if ((*event)->kind == EventKind::text) {
+            ++chunks;
+            CHECK(!(*event)->text.empty() && (*event)->text.size() <= 8192);
+            CHECK(std::all_of((*event)->text.begin(), (*event)->text.end(), [](char c) { return c == 'x'; }));
+            total += (*event)->text.size();
+        }
+    }
+    CHECK(total == text.size() && chunks > 1);
+    CHECK(reader.memory_stats().peak_bytes <= options.limits.live_bytes);
+}
+
+TEST_CASE("parser.pull_reader.move_preserves_progress") {
+    PullReader original(Options{Validation::well_formed}, std::make_unique<StringSource>("<r>text</r>", 1));
+    const auto first = original.next();
+    CHECK(first && *first && (*first)->kind == EventKind::start_document);
+    const auto root = original.next();
+    CHECK(root && *root && (*root)->kind == EventKind::start_element && (*root)->name == "r");
+    PullReader moved(std::move(original));
+    PullReader assigned(Options{Validation::well_formed}, std::make_unique<StringSource>("<other/>"));
+    assigned = std::move(moved);
+    std::string text;
+    bool ended = false;
+    for (;;) {
+        auto event = assigned.next();
+        CHECK(event.has_value()); if (!event || !*event) break;
+        if ((*event)->kind == EventKind::text) text += (*event)->text;
+        if ((*event)->kind == EventKind::end_document) ended = true;
+    }
+    CHECK(ended && text == "text");
+}
+
 int main(int argc, char** argv) { return test::run(argc, argv); }

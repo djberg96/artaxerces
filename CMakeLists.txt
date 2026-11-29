@@ -36,6 +36,9 @@ if(BUILD_TESTING)
   add_executable(artaxerces-dom-tests tests/dom_tests.cpp)
   target_link_libraries(artaxerces-dom-tests PRIVATE artaxerces)
   artaxerces_test_cases(artaxerces-dom-tests tests/dom_tests.cpp dom)
+  add_executable(artaxerces-benchmark-tests tests/benchmark_tests.cpp)
+  target_link_libraries(artaxerces-benchmark-tests PRIVATE artaxerces)
+  artaxerces_test_cases(artaxerces-benchmark-tests tests/benchmark_tests.cpp benchmark)
 endif()
 if(ARTAXERCES_BENCHMARKS)
   add_executable(artaxerces-memory benchmarks/memory_profile.cpp)
@@ -57,6 +60,19 @@ if(ARTAXERCES_BENCHMARKS)
     add_executable(xerces-entity-repro benchmarks/xerces_entity_repro.cpp)
     target_compile_features(xerces-entity-repro PRIVATE cxx_std_23)
     target_link_libraries(xerces-entity-repro PRIVATE XercesC::XercesC)
+  endif()
+  if(BUILD_TESTING)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_test(NAME benchmark.push_pull_adapters
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/benchmark.py
+          --binary $<TARGET_FILE:artaxerces-bench> --engines artaxerces,artaxerces-pull
+          --sizes 1024 --repeats 2
+          --cache ${CMAKE_CURRENT_BINARY_DIR}/benchmark-test-corpus
+          --output ${CMAKE_CURRENT_BINARY_DIR}/benchmark-test.json)
+      set_tests_properties(benchmark.push_pull_adapters PROPERTIES LABELS benchmark
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+    endif()
   endif()
 endif()
 if(ARTAXERCES_FUZZ)

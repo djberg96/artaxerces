@@ -22,13 +22,24 @@ The full benchmark command defaults to 1 KiB, 64 KiB, 1 MiB, 16 MiB, and 256 MiB
 
 Every timing sample runs in a fresh process. The harness verifies known-invalid DTD cases against every adapter before benchmarking. It then requires matching normalized event digests across engines, input modes, validation modes, warmups, timed samples, and allocation-instrumented runs. Digests include qualified names, namespace URIs, sorted attributes, and character data, with text fragmentation ignored.
 
-Artaxerces uses its push API, Xerces uses SAX2, and libxml2 uses its native validating `xmlTextReader`. These are API-level comparisons with equivalent document content and validation requirements. API choices affect costs: Xerces exposes UTF-16 that the adapter converts to UTF-8, while a reader can buffer a complete text node. The results do not establish the best attainable performance of every API offered by either competitor.
+The benchmark exposes separate `artaxerces` (push events) and `artaxerces-pull` (`PullReader` events) adapters. Xerces uses SAX2, and libxml2 uses its native validating `xmlTextReader`. Each sample and throughput row includes an `api` field: `push_events`, `pull_events`, `sax2`, or `pull_nodes`. These are API-level comparisons with equivalent document content and validation requirements. API choices affect costs: Xerces exposes UTF-16 that the adapter converts to UTF-8; libxml2's reader returns complete text-node values, while Artaxerces pull events can fragment a single text node. Selecting a pull interface does not imply equal buffering requirements. The results do not establish the best attainable performance of every API offered by either competitor. The historical reports below measure Artaxerces push parsing.
+
+To select adapters explicitly:
+
+```sh
+python3 tools/benchmark.py --engines artaxerces,artaxerces-pull,libxml2 --sizes 1048576,16777216 --modes stream --validation dtd --repeats 5 --output build-release/pull-comparison.json
+python3 tools/memory.py --engines artaxerces,artaxerces-pull,libxml2 --output build-release/pull-memory.json
+```
+
+The pull adapter consumes the existing `PullReader` directly through a bounded-read `ByteSource`; it builds no event queue or document tree. Both file-stream and resident-input modes run the same normalized event consumer as the push adapter. DTD adapter self-tests and output digests are checked independently for both Artaxerces adapters.
 
 Library-global initialization and resident-input loading occur before timing. Per-document parser construction, parsing, event consumption, and destruction are timed. Streamed input uses bounded reads; resident input is loaded before timing and remains part of process memory. Each case has one warmup, three timed samples, medians and standard deviations, and a separate allocation-instrumented run.
 
-Allocation measurements count requested bytes routed through Artaxerces' PMR resource, Xerces' parser memory manager, or libxml2's allocator hooks. They exclude application callback scratch space and allocator bookkeeping. libxml2's allocator-hook API is deprecated on some platform SDKs; it is used only in the optional measurement worker. Artaxerces' normal resource-budget accounting remains enabled during timing.
+Allocation measurements count requested bytes routed through Artaxerces' PMR resource, Xerces' parser memory manager, or libxml2's allocator hooks. They exclude application callback scratch space and allocator bookkeeping. libxml2's allocator-hook API is deprecated on some platform SDKs; it is used only in the optional measurement worker. Artaxerces' normal resource-budget accounting remains enabled during timing. The libxml2 realloc hook uses native `realloc`, counting the replacement's logical requested size; allocator-internal relocation is outside these counters.
 
-RSS is the operating system's whole-process high-water mark, normalized to bytes on each platform. It includes runtime/shared-library state, input storage, allocation overhead, and transient peaks. The report retains the pre-parse RSS as context; subtracting it does not yield an exact parser heap measurement.
+RSS is the operating system's whole-process high-water mark, normalized to bytes on each platform. It includes runtime/shared-library state, input storage, allocation overhead, and transient peaks. The report retains the pre-parse RSS as context; subtracting it does not yield an exact parser heap measurement. The memory runner now takes RSS and elapsed time from a fresh process without allocator hooks, and allocation counters from a separate instrumented process. `allocation_sample` preserves the instrumented process's full output, including its distinct RSS. Both processes must produce matching digests and element/text counts. `streaming_plateaus` checks allocation growth independently for each selected Artaxerces adapter.
+
+**Historical memory caveat:** the saved reports below used an allocate-copy-free replacement for `realloc`, which artificially forced overlapping old/new allocations and increased RSS. Their libxml2 allocation peaks and hooked RSS describe that instrumented configuration. In a later check of the same 256 MiB single-text-node fixture, native libxml2 reader RSS was about 350 MiB versus about 1,122 MiB with those old hooks. The reported 777.64 MiB allocation peak is not a general libxml2 SAX or native-RSS result. New reports use the corrected hook and separate native RSS; keep these measurement methods distinct when comparing historical results.
 
 The benchmark deliberately raises entity limits for trusted generated corpora, uses libxml2's `XML_PARSE_HUGE` and amplification allowance where supported, and enables no built-in network fetching. These settings are measurement configuration, not recommended application defaults. Corpus hashes, source hashes, compiler flags, versions, raw samples, and allocation samples are preserved in the JSON.
 
@@ -170,3 +181,30 @@ python3 tools/core_compare.py --before .cache/structured-before/artaxerces-bench
 python3 tools/benchmark.py --sizes 16777216 --workloads elements,attributes,namespaces,nesting,dtd --modes stream --validation dtd --repeats 5 --output reports/structured-libraries.json
 python3 tools/memory.py --output reports/structured-memory.json
 ```
+
+## Pull-reader comparison and corrected memory measurements
+
+The library already provided `PullReader`; the benchmark now measures it independently of the push adapter. The [pull comparison](../reports/pull-libraries.json) uses approximately 16 MiB streamed inputs, DTD validation, one warmup and five timed samples. All adapters pass DTD acceptance/rejection self-tests and produce matching normalized digests.
+
+| Workload | Artaxerces push MiB/s | Artaxerces pull MiB/s | libxml2 reader MiB/s |
+|---|---:|---:|---:|
+| text | 540.40 | 559.42 | 477.02 |
+| elements | 33.49 | 32.88 | 45.57 |
+| attributes | 44.99 | 44.37 | 47.80 |
+| namespaces | 43.74 | 42.31 | 50.16 |
+| unicode | 158.94 | 159.28 | 201.00 |
+| nesting | 38.90 | 37.84 | 53.69 |
+| dtd | 45.96 | 44.57 | 57.03 |
+
+The two Artaxerces interfaces are within about 4% on these fixtures. Use the same-run comparisons and retained raw samples when assessing differences; the historical runs above used different sessions.
+
+The [corrected memory sweep](../reports/pull-memory.json) checks push and pull allocation plateaus independently. Both use **49,288 peak requested parser bytes (48.1 KiB)** on 1, 16, and 256 MiB text inputs. For the 256 MiB continuous-text fixture:
+
+| Adapter | Peak requested parser allocation | Native whole-process peak RSS |
+|---|---:|---:|
+| Artaxerces push | 48.1 KiB | 6.14 MiB |
+| Artaxerces pull | 48.1 KiB | 6.14 MiB |
+| libxml2 reader | 603.76 MiB | 350.48 MiB |
+| Xerces SAX2 | 4.21 MiB | 21.44 MiB |
+
+Requested allocation includes block capacity and can exceed resident physical memory. The libxml2 instrumented sample now has about 350.50 MiB peak RSS, close to the native sample, rather than the approximately 1,122 MiB observed with the old allocate-copy-free hook. The API distinction still matters: Artaxerces pull returns fragments within a text node, while libxml2's reader returns the entire value. This fixture demonstrates that buffering difference; a SAX comparison for libxml2 and DOM comparisons remain separate measurement work.

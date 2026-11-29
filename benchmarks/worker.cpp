@@ -1,4 +1,5 @@
 #include <artaxerces/parser.hpp>
+#include "allocation_tracker.hpp"
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -55,16 +56,6 @@ struct Digest {
     void end(SV name, SV uri) { in_text = false; bytes("</"); field(name); field(uri); bytes(">"); }
     void text(SV value) { ++text_callbacks; if (value.empty()) return; if (!in_text) bytes("#"); in_text = true; bytes(value); text_bytes += value.size(); }
 };
-struct AllocationTracker {
-    struct alignas(std::max_align_t) Header { std::size_t size; };
-    MemoryStats stats;
-    void* allocate(std::size_t n) {
-        if (n > static_cast<std::size_t>(-1) - sizeof(Header)) throw std::bad_alloc();
-        auto* p = static_cast<Header*>(std::malloc(n + sizeof(Header))); if (!p) throw std::bad_alloc(); p->size = n;
-        stats.live_bytes += n; ++stats.allocations; stats.peak_bytes = std::max(stats.peak_bytes, stats.live_bytes); return p + 1;
-    }
-    void release(void* v) { if (v) { auto* p = static_cast<Header*>(v) - 1; stats.live_bytes -= p->size; std::free(p); } }
-};
 static std::uint64_t rss() {
 #ifdef _WIN32
     PROCESS_MEMORY_COUNTERS counters{}; GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters)); return counters.PeakWorkingSetSize;
@@ -88,6 +79,21 @@ struct Input {
         file.read(into.data(), static_cast<std::streamsize>(into.size())); if (file.bad()) throw std::runtime_error("Input read failed"); return static_cast<std::size_t>(file.gcount());
     }
 };
+class ArtaxSource final : public ByteSource {
+    Input& input_;
+public:
+    explicit ArtaxSource(Input& input) : input_(input) {}
+    Result<std::size_t> read(std::span<std::byte> destination) override {
+        return input_.read(std::span(reinterpret_cast<char*>(destination.data()), destination.size()));
+    }
+};
+static SV api_name(SV engine) {
+    if (engine == "artaxerces") return "push_events";
+    if (engine == "artaxerces-pull") return "pull_events";
+    if (engine == "libxml2") return "pull_nodes";
+    if (engine == "xerces") return "sax2";
+    return "unknown";
+}
 static void artax_event(Digest& digest, const Event& event) {
     if (event.kind == EventKind::start_element) {
         std::vector<Attr> attrs;
@@ -101,8 +107,7 @@ static AllocationTracker xml_allocations;
 static void* xml_malloc(std::size_t n) { try { return xml_allocations.allocate(n); } catch (...) { return nullptr; } }
 static void xml_free(void* p) { xml_allocations.release(p); }
 static void* xml_realloc(void* p, std::size_t n) {
-    void* out = xml_malloc(n); if (!out) return nullptr;
-    if (p) { auto* h = static_cast<AllocationTracker::Header*>(p) - 1; std::memcpy(out, p, std::min(n, h->size)); xml_free(p); } return out;
+    try { return xml_allocations.reallocate(p, n); } catch (...) { return nullptr; }
 }
 static char* xml_strdup(const char* s) { auto n = std::strlen(s) + 1; auto* p = static_cast<char*>(xml_malloc(n)); if (p) std::memcpy(p, s, n); return p; }
 static SV view(const xmlChar* value) { return value ? SV(reinterpret_cast<const char*>(value)) : SV{}; }
@@ -227,7 +232,7 @@ static MemoryStats xerces(Input& input, bool validate, bool allocations, Digest&
 #endif
 int main(int argc, char** argv) {
     if (argc == 2 && SV(argv[1]) == "--list") {
-        std::cout << "{\"artaxerces\":\"0.1.0\"";
+        std::cout << "{\"artaxerces\":\"0.1.0\",\"artaxerces-pull\":\"0.1.0\"";
 #ifdef HAVE_LIBXML2
         std::cout << ",\"libxml2\":\"" << LIBXML_DOTTED_VERSION << '"';
 #endif
@@ -261,11 +266,23 @@ int main(int argc, char** argv) {
         }
 #endif
         auto before_rss = rss(); auto begin = std::chrono::steady_clock::now();
-        if (engine == "artaxerces") {
+        const bool artaxerces_engine = engine == "artaxerces" || engine == "artaxerces-pull";
+        if (artaxerces_engine) {
             Options options(validate ? Validation::dtd : Validation::well_formed); options.limits.entity_references = 1000000000; options.limits.entity_bytes = 1024ull * 1024 * 1024;
-            PushParser parser(options, [&](const Event& event) { artax_event(digest, event); return true; }); std::array<char, 8192> buffer;
-            for (;;) { auto n = input.read(buffer); auto result = parser.feed(SV(buffer.data(), n), n == 0); if (!result) throw std::runtime_error(result.error().message); if (!n) break; }
-            stats = parser.memory_stats();
+            if (engine == "artaxerces-pull") {
+                PullReader reader(std::move(options), std::make_unique<ArtaxSource>(input));
+                for (;;) {
+                    auto event = reader.next();
+                    if (!event) throw std::runtime_error(event.error().message);
+                    if (!*event) break;
+                    artax_event(digest, **event);
+                }
+                stats = reader.memory_stats();
+            } else {
+                PushParser parser(std::move(options), [&](const Event& event) { artax_event(digest, event); return true; }); std::array<char, 8192> buffer;
+                for (;;) { auto n = input.read(buffer); auto result = parser.feed(SV(buffer.data(), n), n == 0); if (!result) throw std::runtime_error(result.error().message); if (!n) break; }
+                stats = parser.memory_stats();
+            }
         }
 #ifdef HAVE_LIBXML2
         else if (engine == "libxml2") stats = libxml(input, validate, allocations, digest, amplification);
@@ -282,11 +299,11 @@ int main(int argc, char** argv) {
 #ifdef HAVE_LIBXML2
         if (engine == "libxml2") xmlCleanupParser();
 #endif
-        std::cout << "{\"seconds\":" << seconds << ",\"max_amplification\":" << amplification << ",\"callback_work\":\"" << callbacks << "\",\"digest\":";
+        std::cout << "{\"api\":\"" << api_name(engine) << "\",\"seconds\":" << seconds << ",\"max_amplification\":" << amplification << ",\"callback_work\":\"" << callbacks << "\",\"digest\":";
         if (callbacks == "digest") std::cout << digest.hash; else std::cout << "null";
         std::cout << ",\"elements\":" << digest.elements << ",\"text_bytes\":" << digest.text_bytes << ",\"text_callbacks\":" << digest.text_callbacks << ",\"text_units\":" << digest.text_units << ",\"transcode_sentinel\":" << digest.transcode_sentinel << ",\"peak_rss_bytes\":" << peak_rss << ",\"rss_before_parse_bytes\":" << before_rss << ",\"peak_allocated_bytes\":";
-        if (engine == "artaxerces" || allocations) std::cout << stats.peak_bytes; else std::cout << "null";
-        std::cout << ",\"allocations\":"; if (engine == "artaxerces" || allocations) std::cout << stats.allocations; else std::cout << "null";
+        if (artaxerces_engine || allocations) std::cout << stats.peak_bytes; else std::cout << "null";
+        std::cout << ",\"allocations\":"; if (artaxerces_engine || allocations) std::cout << stats.allocations; else std::cout << "null";
         std::cout << "}\n"; return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 #ifdef HAVE_XERCES

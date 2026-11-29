@@ -56,9 +56,10 @@ def main():
     binary = str(args.binary.resolve())
     versions = json.loads(subprocess.check_output([binary, '--list'], text=True))
     engines = args.engines.split(',') if args.engines else list(versions)
+    if any(engine not in versions for engine in engines): ap.error('Requested engine is not available; check --list on the benchmark binary')
     args.cache.mkdir(parents=True, exist_ok=True)
     results, corpora = [], []
-    report = dict(versions=versions, platform=platform.platform(), machine=platform.machine(), processor=platform.processor(), compiler_cache={}, warmups=args.warmups, repeats=args.repeats, command=' '.join(__import__('sys').argv), results=results, corpora=corpora, source_sha256={str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in [Path('src/parser.cpp'), Path('benchmarks/worker.cpp')]})
+    report = dict(versions=versions, platform=platform.platform(), machine=platform.machine(), processor=platform.processor(), compiler_cache={}, warmups=args.warmups, repeats=args.repeats, command=' '.join(__import__('sys').argv), results=results, corpora=corpora, source_sha256={str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in [Path('src/parser.cpp'), Path('include/artaxerces/parser.hpp'), Path('src/budget.hpp'), Path('benchmarks/worker.cpp'), Path('benchmarks/allocation_tracker.hpp')]})
     cache = args.binary.parent / 'CMakeCache.txt'
     if cache.exists():
         for line in cache.read_text().splitlines():
@@ -109,7 +110,7 @@ def main():
                         instrumented = worker(engine, mode, validation, path, True)
                         if (instrumented['digest'], instrumented['elements'], instrumented['text_bytes']) != expected: raise RuntimeError('Instrumentation changed output')
                         times = [s['seconds'] for s in samples]; median = statistics.median(times)
-                        results.append(dict(engine=engine, mode=mode, validation=validation, workload=workload, bytes=metadata['bytes'], sha256=metadata['sha256'], median_seconds=median, median_mib_per_second=metadata['bytes'] / median / 1048576, stdev_seconds=statistics.stdev(times), min_seconds=min(times), max_seconds=max(times), samples=samples, allocation_sample=instrumented))
+                        results.append(dict(engine=engine, api=samples[0].get('api', 'unspecified'), mode=mode, validation=validation, workload=workload, bytes=metadata['bytes'], sha256=metadata['sha256'], median_seconds=median, median_mib_per_second=metadata['bytes'] / median / 1048576, stdev_seconds=statistics.stdev(times), min_seconds=min(times), max_seconds=max(times), samples=samples, allocation_sample=instrumented))
                         save()
             print(f'{workload} {metadata["bytes"]} bytes: matching output across {len(engines)} engines', flush=True)
     report['completed'] = True; save()
