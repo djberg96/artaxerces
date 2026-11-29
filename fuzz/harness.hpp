@@ -2,6 +2,7 @@
 #include <artaxerces/parser.hpp>
 #include <artaxerces/dom.hpp>
 #include <artaxerces/serializer.hpp>
+#include "../tools/dom_signature.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
@@ -90,22 +91,6 @@ inline Outcome pull(const Options& options, std::span<const std::byte> bytes, st
     }
     return out;
 }
-inline std::string semantic_tree(const Document& document) {
-    Trace trace;
-    const auto* root = document.root();
-    for (const auto* node = root; node;) {
-        trace.data += static_cast<char>(node->kind());
-        trace.field(node->name()); trace.field(node->local_name()); trace.field(node->namespace_uri()); trace.field(node->value());
-        trace.field(std::to_string(node->children().size())); trace.field(std::to_string(node->attributes().size()));
-        for (const auto& attribute : node->attributes()) {
-            trace.field(attribute.name); trace.field(attribute.local_name); trace.field(attribute.namespace_uri); trace.field(attribute.value);
-        }
-        if (node->first_child()) { node = node->first_child(); continue; }
-        while (node != root && !node->next_sibling()) node = node->parent();
-        node = node == root ? nullptr : node->next_sibling();
-    }
-    return trace.data;
-}
 inline void roundtrip(const Options& options, const Document& document) {
     SerializeOptions serialization; serialization.max_output_bytes = 1024 * 1024;
     auto encoded = serialize(document, serialization);
@@ -117,7 +102,7 @@ inline void roundtrip(const Options& options, const Document& document) {
     }
     auto decoded = DomParser(options).parse(*encoded);
     if (!decoded && decoded.error().code == ErrorCode::resource_limit) return;
-    if (!decoded || semantic_tree(document) != semantic_tree(*decoded)) std::abort();
+    if (!decoded || artaxerces_tools::dom_signature(document) != artaxerces_tools::dom_signature(*decoded)) std::abort();
 }
 inline Outcome dom(const Options& options, std::span<const std::byte> bytes, std::uint32_t value, bool fragmented) {
     Outcome out;

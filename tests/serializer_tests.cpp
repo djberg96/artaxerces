@@ -1,4 +1,5 @@
 #include "test.hpp"
+#include "../tools/dom_signature.hpp"
 #include <artaxerces/serializer.hpp>
 
 #include <algorithm>
@@ -17,35 +18,11 @@ static std::string output(const Document& document, SerializeOptions options = {
     if (!result) throw std::runtime_error("Serialization failed: " + result.error().message);
     return std::move(*result);
 }
-static void field(std::string& out, std::string_view value) { out += std::to_string(value.size()) + ':'; out += value; }
-static std::string signature(const Document& document, bool doctype = true) {
-    std::string out;
-    const auto* root = document.root();
-    for (const auto* node = root; node;) {
-        if (doctype || node->kind() != NodeKind::document_type) {
-            out += static_cast<char>(node->kind());
-            field(out, node->name()); field(out, node->local_name()); field(out, node->namespace_uri()); field(out, node->value());
-            std::size_t children = 0;
-            for (const auto* child : node->children()) if (doctype || child->kind() != NodeKind::document_type) ++children;
-            field(out, std::to_string(children));
-            std::vector<const Attribute*> attributes;
-            for (const auto& attribute : node->attributes()) attributes.push_back(&attribute);
-            std::sort(attributes.begin(), attributes.end(), [](auto* a, auto* b) { return a->name < b->name; });
-            field(out, std::to_string(attributes.size()));
-            for (const auto* a : attributes) {
-                field(out, a->name); field(out, a->local_name); field(out, a->namespace_uri); field(out, a->value);
-            }
-        }
-        if ((doctype || node->kind() != NodeKind::document_type) && node->first_child()) { node = node->first_child(); continue; }
-        while (node != root && !node->next_sibling()) node = node->parent();
-        node = node == root ? nullptr : node->next_sibling();
-    }
-    return out;
-}
+using artaxerces_tools::dom_signature;
 static void roundtrip(const Document& document, Options options = Options{Validation::well_formed}) {
     const auto xml = output(document);
     const auto reparsed = parse_document(xml, std::move(options));
-    CHECK(signature(document) == signature(reparsed));
+    CHECK(dom_signature(document) == dom_signature(reparsed));
     CHECK(output(reparsed) == xml);
 }
 struct StringSink final : ByteSink {
@@ -162,7 +139,7 @@ TEST_CASE("serializer.omit_doctype_with_explicit_defaults") {
     const auto xml = output(document, options);
     CHECK(xml.find("<!DOCTYPE") == std::string::npos && xml.find("<!--dtd-->") == std::string::npos);
     const auto reparsed = parse_document(xml);
-    CHECK(signature(document, false) == signature(reparsed, false));
+    CHECK(dom_signature(document, false) == dom_signature(reparsed, false));
 }
 
 TEST_CASE("serializer.xml_standalone_and_version_normalization") {
@@ -206,10 +183,10 @@ TEST_CASE("serializer.external_resources_and_inherited_namespace") {
     CHECK(xml.find("<!--external-->") == std::string::npos && xml.find("<?external") == std::string::npos);
     CHECK(xml.find("<p:x a=\"v\">é</p:x>") != std::string::npos);
     const auto reparsed = parse_document(xml, options);
-    CHECK(resolved == 3 && signature(document) == signature(reparsed));
+    CHECK(resolved == 3 && dom_signature(document) == dom_signature(reparsed));
     SerializeOptions flat; flat.doctype = false;
     const auto without_dtd = parse_document(output(document, flat));
-    CHECK(signature(document, false) == signature(without_dtd, false));
+    CHECK(dom_signature(document, false) == dom_signature(without_dtd, false));
 }
 
 TEST_CASE("serializer.skipped_entity_reference_preserved") {
@@ -252,7 +229,7 @@ TEST_CASE("serializer.partial_writes_and_utf8_byte_splits") {
         CHECK(sink.largest <= 8192);
     }
     auto reparsed = DomParser(Options{Validation::well_formed}).parse(std::make_unique<StringSource>(expected));
-    CHECK(reparsed && signature(*reparsed) == signature(document));
+    CHECK(reparsed && dom_signature(*reparsed) == dom_signature(document));
 }
 
 TEST_CASE("serializer.invalid_sink_byte_counts") {

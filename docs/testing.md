@@ -2,11 +2,30 @@
 
 Run `ctest --test-dir build --output-on-failure` after configuring and building. The focused tests exercise push/pull equivalence across all fixed chunk sizes for representative documents, UTF-16 byte splits, namespaces and scope restoration, defaults and content models, entity recursion/balancing, truncation, source diagnostics, resolver failures, cancellation, resource limits, allocation-failure cleanup, and streaming allocation growth.
 
-Each named `TEST_CASE` is registered individually with CTest and labeled `parser`, `dom`, `serializer`, or `benchmark`. Names are discovered from the test source during CMake configuration; adding or renaming a case triggers configuration on the next build. Input-chunk and allocation-failure sweeps remain loops within the case for the behavior they exercise. Failures identify the case, source file, line, and failed expression.
+Each named `TEST_CASE` is registered individually with CTest and labeled `parser`, `dom`, `serializer`, `roundtrip`, or `benchmark`. Names are discovered from the test source during CMake configuration; adding or renaming a case triggers configuration on the next build. Input-chunk and allocation-failure sweeps remain loops within the case for the behavior they exercise. Failures identify the case, source file, line, and failed expression.
 
 Focused `parser.pull_reader.*` cases cover lazy reads, source ownership, repeated EOF, sticky source errors, missing input, bounded text fragments/memory, and moves during parsing. `benchmark.allocations.*` checks realloc data preservation, logical allocation peaks, alignment, failure behavior, and zero-size/null requests. These allocation tests run even when benchmark executables are disabled. With benchmarks and a Python interpreter enabled, `benchmark.push_pull_adapters` also verifies the two Artaxerces adapters across every generated workload, both input modes, both validation modes, and native/instrumented samples; the runner performs DTD acceptance/rejection self-tests before comparison.
 
 The serializer cases (`ctest --preset debug -L serializer`) cover escaping and normalized whitespace, namespace scopes/resets, mixed content, comments/PIs, UTF-16 to UTF-8 conversion, declaration/standalone handling, DTD defaults and optional omission, external entities without writer-side resolution, unresolved references, and duplicate DTD miscellaneous markup. Round trips compare node kinds, names, namespace URIs, attribute values, content, and DTD data; they intentionally omit source coordinates, XML declaration spelling, and attribute-default provenance. Sink tests exercise short writes, UTF-8 byte splits, invalid counts, structured errors/cancellation, exceptions, exact output limits, partial output, and document reuse. Large output checks bounded write spans, and a 2,048-level tree exercises iterative traversal.
+
+## Dedicated round-trip suite
+
+```sh
+ctest --preset debug -L roundtrip
+ctest --preset asan -L roundtrip
+```
+
+`artaxerces-roundtrip-tests` combines 13 fixed fixtures and 64 seeded documents. Every document runs all four combinations of XML-declaration/DOCTYPE output, three input chunk sizes (1, 17, and 8,192 bytes), corresponding partial sink writes, and three consecutive serialize/reparse generations: 2,772 round trips. Sink output must match convenience-string output, serialization must not alter the source DOM, document meaning must survive reparsing, and output must stabilize after the first serialization. When the DOCTYPE is intentionally omitted, reparsing uses well-formedness mode and excludes DTD metadata from comparison. Failure diagnostics identify the fixture/seed, option flags, chunk size, and generation.
+
+Fixed fixtures cover escaping, namespace shadowing/resets and disabled processing, comments/PIs, adjacent CDATA and physical/reference line endings, DTD default/fixed/tokenized attributes, defaulted namespace declarations, forward IDREFs, parameter entities, a UTF-8 BOM, UTF-16LE/BE input, and external subsets/parameter/general entities. External fixtures use a catalog resolver which verifies the declaration's base URI, including declarations inside a nested external parameter entity. Generated documents combine text, Unicode names/values, comments/PIs, namespace scopes, empty elements, and DTD defaults in both parsing modes; seeds 0–31 are deterministic.
+
+The shared private `tools/dom_signature.hpp` comparator includes ordered node structure, qualified/local/namespace names, sorted attributes and values, comments/PIs, retained DOCTYPE markup, and effective DTD declarations/types. It ignores attribute order, source locations, XML declaration spelling, and defaulted provenance. DTD omission additionally ignores attribute types. Negative controls prove that comment, PI, and text changes are detected while an explicit attribute matching a DTD default remains equivalent. The serializer tests, W3C round-trip tool, and fuzz harness use this fuller comparator; the W3C historical canonical format remains the separate expected-output representation.
+
+When Python is available, CTest also runs `roundtrip.expat_reference`. The C++ suite exports 308 original/serialized pairs (77 documents × four option combinations); `tests/roundtrip_expat.py` parses both sides with Python's independent Expat implementation and compares expanded/prefixed names, namespace declarations, normalized/defaulted attributes, coalesced text, comments, PIs, and child order. DTD miscellaneous events and declaration spelling are excluded from this independent content comparison, allowing deliberate DOCTYPE omission. The Expat check performs no DTD validity checking; the validating C++ cases provide that check whenever the DOCTYPE is retained. Resources are resolved only from the fixture catalog, with base-URI checks and no external file/network access. Failure reports retain the fixture and first differing event.
+
+```sh
+python3 tests/roundtrip_expat.py --binary build/artaxerces-roundtrip-tests --output build/roundtrip-expat.json
+```
 
 ```sh
 ctest --preset debug -N                              # List cases without running them.
@@ -41,7 +60,7 @@ The runner exits nonzero on any unexpected result. Its JSON includes the full ca
 
 `--dom` uses `DomParser` and projects the retained document into the canonical-output checker. This exercises tree content, attributes, DTD notation metadata, and processing instructions against the same W3C expected output. `--chunk` controls DOM source reads as well as external resource reads. CI runs single-byte DOM reads alongside the push and pull checks.
 
-`--roundtrip` parses a DOM, serializes it, reparses with the same validation/resolver/base settings, and requires matching historical canonical output before performing the normal W3C expected-output checks. CI runs it with single-byte source/resource reads. Ordinary comments/PIs with CR after entity expansion are an explicit serializer-profile exclusion because XML 1.0 literal output cannot preserve those characters; the focused tests verify rejection before any writes. Parsing acceptance alone is unchanged by that serialization limitation.
+`--roundtrip` parses a DOM, serializes it, reparses with the same validation/resolver/base settings, and requires matching full DOM signatures before performing the normal W3C historical canonical expected-output checks. This catches changes to comments, namespace declarations, and DTD metadata which the historical canonical representation omits. CI runs it with single-byte source/resource reads. Ordinary comments/PIs with CR after entity expansion are an explicit serializer-profile exclusion because XML 1.0 literal output cannot preserve those characters; the focused tests verify rejection before any writes. Parsing acceptance alone is unchanged by that serialization limitation.
 
 ## Sanitizers and fuzzing
 

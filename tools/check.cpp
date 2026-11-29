@@ -2,6 +2,7 @@
 #include <artaxerces/serializer.hpp>
 #include "canonical.hpp"
 #include "dom_events.hpp"
+#include "dom_signature.hpp"
 #include <algorithm>
 #include <array>
 #include <filesystem>
@@ -78,17 +79,14 @@ int main(int argc, char** argv) {
     if (dom || roundtrip) {
         auto document = DomParser(options).parse(std::move(source));
         if (roundtrip && document) {
-            Canonical before;
-            dom_events(*document, [&](const Event& event) { before.accept(event); });
+            const auto before = artaxerces_tools::dom_signature(*document);
             auto xml = serialize(*document);
             if (!xml) document = std::unexpected(std::move(xml.error()));
             else {
                 document = DomParser(options).parse(*xml);
                 if (document) {
-                    Canonical after;
-                    dom_events(*document, [&](const Event& event) { after.accept(event); });
-                    if (before.output != after.output)
-                        document = std::unexpected(Error{ErrorCode::invalid_state, "Serialization changed normalized document output", {options.source_name}, {}});
+                    if (before != artaxerces_tools::dom_signature(*document))
+                        document = std::unexpected(Error{ErrorCode::invalid_state, "Serialization changed document semantics", {options.source_name}, {}});
                 }
             }
         }
