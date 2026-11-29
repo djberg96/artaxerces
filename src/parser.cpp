@@ -1,4 +1,5 @@
 #include <artaxerces/parser.hpp>
+#include "budget.hpp"
 
 #include <algorithm>
 #include <array>
@@ -119,19 +120,6 @@ static char32_t charref(SV ref) {
     if (!xmlchar(n)) fail(ErrorCode::syntax, "Character reference is outside XML Char");
     return n;
 }
-class Budget final : public std::pmr::memory_resource {
-    std::pmr::memory_resource* upstream_; std::size_t limit_;
-    void* do_allocate(std::size_t n, std::size_t a) override {
-        if (n > limit_ || stats.live_bytes > limit_ - n) throw std::bad_alloc();
-        void* p = upstream_->allocate(n, a);
-        stats.live_bytes += n; ++stats.allocations; stats.peak_bytes = std::max(stats.peak_bytes, stats.live_bytes); return p;
-    }
-    void do_deallocate(void* p, std::size_t n, std::size_t a) override { upstream_->deallocate(p, n, a); stats.live_bytes -= n; }
-    bool do_is_equal(const std::pmr::memory_resource& rhs) const noexcept override { return this == &rhs; }
-public:
-    MemoryStats stats;
-    Budget(std::pmr::memory_resource* r, std::size_t limit) : upstream_(r), limit_(limit) {}
-};
 struct Unit { char32_t c; std::uint64_t offset, line, column; };
 class Decoder {
 public:
@@ -388,7 +376,7 @@ public:
         event.kind = kind; event.name.clear(); event.local_name.clear(); event.namespace_uri.clear(); event.text.clear(); event.attributes.clear();
         event.owner_name.clear(); event.declared_type.clear(); event.public_id.clear(); event.system_id.clear(); event.notation.clear(); event.enumeration.clear();
         event.declaration_kind = DeclarationKind::none; event.attribute_default = AttributeDefault::none; event.parameter = false; event.external = false; event.has_public_id = false; event.has_system_id = false;
-        event.ignorable_whitespace = false; event.source = loc.source; event.byte_offset = loc.byte_offset; event.line = loc.line; event.column = loc.column;
+        event.ignorable_whitespace = false; event.in_dtd = false; event.source = loc.source; event.byte_offset = loc.byte_offset; event.line = loc.line; event.column = loc.column;
     }
     void charge(std::size_t n) {
         if (++entity_references > options.limits.entity_references || n > options.limits.entity_bytes || entity_bytes > options.limits.entity_bytes - n) fail(ErrorCode::resource_limit, "Entity expansion budget exceeded");
@@ -1113,6 +1101,7 @@ bool Engine::process_markup() {
 }
 const Event* Engine::next_dtd_event() {
     reset_event(EventKind::declaration, token_location);
+    event.in_dtd = true;
     while (dtd_stage < 5) {
         if (dtd_stage == 0 && dtd_index < dtd_misc.size()) {
             const auto& misc = dtd_misc[dtd_index++]; event.kind = misc.kind; event.name = misc.name; event.text = misc.text; return &event;

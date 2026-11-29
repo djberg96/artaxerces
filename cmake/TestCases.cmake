@@ -1,0 +1,15 @@
+# Discover the literal TEST_CASE names from the same source the runner uses.
+# Adding or renaming a case automatically reconfigures CMake on the next build.
+function(artaxerces_test_cases target source label)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${source}")
+  file(STRINGS "${source}" declarations REGEX "^TEST_CASE\\(\"[a-zA-Z0-9_.-]+\"\\)")
+  if(NOT declarations)
+    message(FATAL_ERROR "No TEST_CASE declarations found in ${source}")
+  endif()
+  foreach(declaration IN LISTS declarations)
+    string(REGEX MATCH "\"([a-zA-Z0-9_.-]+)\"" matched "${declaration}")
+    set(case_name "${CMAKE_MATCH_1}")
+    add_test(NAME "${case_name}" COMMAND ${target} "${case_name}")
+    set_tests_properties("${case_name}" PROPERTIES LABELS "${label}")
+  endforeach()
+endfunction()

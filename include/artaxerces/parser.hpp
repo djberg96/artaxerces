@@ -93,6 +93,7 @@ struct Event {
     bool parameter = false, external = false, has_public_id = false, has_system_id = false;
     std::pmr::vector<Attribute> attributes;
     bool ignorable_whitespace = false;
+    bool in_dtd = false; // DTD declaration summaries, comments, and PIs
     std::uint64_t byte_offset = 0, line = 1, column = 1;
     std::pmr::string source;
     explicit Event(std::pmr::memory_resource* r)

@@ -2,11 +2,26 @@
 
 Run `ctest --test-dir build --output-on-failure` after configuring and building. The focused tests exercise push/pull equivalence across all fixed chunk sizes for representative documents, UTF-16 byte splits, namespaces and scope restoration, defaults and content models, entity recursion/balancing, truncation, source diagnostics, resolver failures, cancellation, resource limits, allocation-failure cleanup, and streaming allocation growth.
 
+Each named `TEST_CASE` is registered individually with CTest and labeled `parser` or `dom`. Names are discovered from the test source during CMake configuration; adding or renaming a case triggers configuration on the next build. Input-chunk and allocation-failure sweeps remain loops within the case for the behavior they exercise. Failures identify the case, source file, line, and failed expression.
+
+```sh
+ctest --preset debug -N                              # List cases without running them.
+ctest --preset debug -L dom                          # Run all DOM cases.
+ctest --preset debug -R '^parser\.chunk_boundaries\.' # Run a related set.
+ctest --preset debug -R '^dom\.ownership_and_moves$'   # Run one case.
+ctest --preset debug --rerun-failed                   # Repeat failed cases.
+```
+
+The two test executables also accept `--list-tests` or an exact case name, such as `./build/artaxerces-dom-tests dom.ownership_and_moves`. Running either executable without arguments runs all its cases and reports each result. Unknown names fail with exit code 2. The W3C suite and timed fuzz campaigns are separate from these local CTest cases and require the commands below.
+
+The DOM tests exercise document/parser/input lifetimes, stable pointers across moves, parent/child/sibling links, qualified and expanded attribute lookup, namespace declarations, text coalescing, CDATA and entity expansion, DTD metadata and miscellaneous-node ownership, skipped entities, UTF-16 byte splits, external source locations, late IDREF failures, source errors/exceptions, and parser reuse. A failure-injection sweep checks every allocation through successful DOM construction, verifies complete cleanup, and compares document statistics with the upstream resource. Exact-peak and one-byte-less limits check the combined parser/tree budget. Large text with single-byte reads and a 2,048-level tree exercise coalescing and iterative text collection/destruction.
+
 ## W3C suite
 
 ```sh
 python3 tools/conformance.py --fetch
 python3 tools/conformance.py --pull --chunk 1 --output build/conformance-pull.json
+python3 tools/conformance.py --dom --chunk 1 --output build/conformance-dom.json
 ```
 
 The runner downloads the [20130923 W3C XML suite](https://www.w3.org/XML/Test/), verifies SHA-256 `9b61db9f5dbffa545f4b8d78422167083a8568c59bd1129f94138f936cf6fc1f`, checks extraction paths, and retains the upstream archive's notices. Downloading is explicit; normal library builds do not require network access. Python 3.12+ is required for the download/extraction path.
@@ -18,6 +33,8 @@ The pinned archive contains a stale `xml:base` for the `ht-bh.xml` group: `eduni
 Operational failures, crashes, resource-limit rejections, and resolver failures cannot count as expected syntax/validity rejections. Cases with expected output also compare byte-for-byte historical Second Canonical Form, including normalized text/defaults, PIs, and notation declarations. This test representation is distinct from modern XML C14N.
 
 The runner exits nonzero on any unexpected result. Its JSON includes the full case list, exclusions, output-check results, and parser diagnostics. Example alternate build: `--binary build-release/artaxerces-check --output build-release/conformance.json`.
+
+`--dom` uses `DomParser` and projects the retained document into the canonical-output checker. This exercises tree content, attributes, DTD notation metadata, and processing instructions against the same W3C expected output. `--chunk` controls DOM source reads as well as external resource reads. CI runs single-byte DOM reads alongside the push and pull checks.
 
 ## Sanitizers and fuzzing
 
@@ -39,6 +56,8 @@ build-fuzz/artaxerces-fuzz -max_total_time=60 -max_len=4096 build-fuzz/corpus
 ```
 
 The fuzzer runs both validation modes, compares push and pull acceptance and normalized event traces for accepted documents, and uses bounded expansion, allocation, depth, and grammar limits. Whole-input push, randomized push feeds, and randomized pull reads must agree on acceptance and complete successful event traces, including namespace URIs and DTD/attribute metadata. Allocation-limit outcomes are operational failures and are excluded from the XML-equivalence assertion because buffer capacity can depend on chunking. The target instruments the parser itself, not just the driver. Preserve discovered inputs as regression fixtures. Rejected documents can report different first error categories depending on chunk/EOF timing; the fuzzer requires agreement on rejection, rather than on which independent error is encountered first. The retained UTF-16 regression covers this distinction.
+
+Both fuzz targets also compare DOM acceptance against streaming acceptance and whole-input DOM trees against trees built from randomized source reads. They check tree links, adjacent-text coalescing, declaration metadata, and the combined peak-allocation limit. DOM allocation-limit outcomes are excluded from acceptance equivalence because retaining a document costs more memory than streaming it.
 
 ## Independent implementations
 

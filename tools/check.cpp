@@ -1,5 +1,6 @@
 #include <artaxerces/parser.hpp>
 #include "canonical.hpp"
+#include "dom_events.hpp"
 #include <algorithm>
 #include <array>
 #include <filesystem>
@@ -31,19 +32,20 @@ static std::string json(std::string_view s) {
     return out + '"';
 }
 int main(int argc, char** argv) {
-    Options options(Validation::well_formed); bool pull = false, canonical_output = false; Canonical canonical; std::size_t chunk = 8192; fs::path file, root;
+    Options options(Validation::well_formed); bool pull = false, dom = false, canonical_output = false; Canonical canonical; std::size_t chunk = 8192; fs::path file, root;
     for (int i = 1; i < argc; ++i) {
         std::string_view arg = argv[i];
         if (arg == "--validate") options.validation = Validation::dtd;
         else if (arg == "--no-namespaces") options.namespaces = false;
         else if (arg == "--pull") pull = true;
+        else if (arg == "--dom") dom = true;
         else if (arg == "--canonical") canonical_output = true;
         else if (arg == "--root" && i + 1 < argc) root = argv[++i];
         else if (arg == "--chunk" && i + 1 < argc) chunk = std::stoull(argv[++i]);
         else if (!arg.starts_with('-')) file = argv[i];
-        else { std::cerr << "Usage: artaxerces-check [--validate] [--no-namespaces] [--pull] [--root DIR] [--chunk N] FILE\n"; return 2; }
+        else { std::cerr << "Usage: artaxerces-check [--validate] [--no-namespaces] [--pull|--dom] [--canonical] [--root DIR] [--chunk N] FILE\n"; return 2; }
     }
-    if (file.empty() || !chunk || chunk > 1024 * 1024) return 2;
+    if (file.empty() || !chunk || chunk > 1024 * 1024 || (pull && dom)) return 2;
     file = fs::weakly_canonical(fs::absolute(file)); options.source_name = file.string();
     if (!root.empty()) {
         root = fs::weakly_canonical(fs::absolute(root));
@@ -71,7 +73,14 @@ int main(int argc, char** argv) {
     auto source = std::make_unique<FileSource>(file, chunk);
     if (!source->good()) { std::cerr << "Cannot open " << file << '\n'; return 2; }
     std::size_t events = 0; Result<void> result; MemoryStats stats;
-    if (pull) {
+    if (dom) {
+        auto document = DomParser(std::move(options)).parse(std::move(source));
+        if (!document) result = std::unexpected(document.error());
+        else {
+            stats = document->memory_stats();
+            dom_events(*document, [&](const Event& event) { ++events; if (canonical_output) canonical.accept(event); });
+        }
+    } else if (pull) {
         PullReader reader(std::move(options), std::move(source));
         for (;;) { auto event = reader.next(); if (!event) { result = std::unexpected(event.error()); break; } if (!*event) break; ++events; if (canonical_output) canonical.accept(**event); }
         stats = reader.memory_stats();
