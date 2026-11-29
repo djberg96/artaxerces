@@ -6,6 +6,8 @@ The motivation is to explore a modern successor to Apache Xerces: maintainable c
 
 The initial release focuses on streaming parsing and DTD validation. DOM, serialization, XML 1.1, XSD, and Xerces API compatibility are future work.
 
+Memory efficiency takes priority over marginal throughput gains. Optimizations are assessed against peak allocation, retained storage, and whole-process memory as well as speed. The [grammar-memory investigation](docs/grammar-memory.md) records one such tradeoff.
+
 ## Build and test
 
 A compiler and standard library supporting C++23 `std::expected`, CMake 3.25+, and optionally Ninja are required.

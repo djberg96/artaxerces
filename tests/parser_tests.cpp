@@ -251,5 +251,69 @@ int main() {
         }
         CHECK(succeeded);
     }
+    {
+        // Cross a catalog capacity boundary without retaining or overlapping
+        // spare declaration records. Use relative bounds across library layouts.
+        std::string xml = "<!DOCTYPE r [<!ELEMENT r ANY>";
+        for (unsigned i = 0; i < 4096; ++i) xml += "<!ELEMENT n" + std::to_string(i) + " EMPTY>";
+        xml += "]><r/>";
+        const auto catalog = parse(xml, true);
+        CHECK(catalog.ok);
+        CHECK(catalog.stats.peak_bytes <= catalog.stats.live_bytes + catalog.stats.live_bytes / 8 + 8192);
+        const auto pull = parse(xml, true, 17, true);
+        CHECK(pull.ok && pull.trace == catalog.trace);
+        for (auto limit : {catalog.stats.peak_bytes, catalog.stats.peak_bytes - 1}) {
+            Options o(Validation::dtd); o.limits.live_bytes = limit;
+            PushParser p(o, [](const Event&) { return true; });
+            Result<void> result;
+            for (std::size_t offset = 0; offset < xml.size() && result; offset += 8192) {
+                auto count = std::min<std::size_t>(8192, xml.size() - offset);
+                result = p.feed(std::string_view(xml).substr(offset, count), offset + count == xml.size());
+            }
+            CHECK(result.has_value() == (limit == catalog.stats.peak_bytes));
+            if (!result) CHECK(result.error().code == ErrorCode::resource_limit);
+        }
+    }
+    {
+        // Exercise PMR node construction, long-name assignment, table rehashing
+        // and ATTLIST-before-ELEMENT replacement under every allocation failure.
+        std::string xml = "<!DOCTYPE r [<!ELEMENT r ANY><!ELEMENT leaf EMPTY>";
+        std::string body;
+        for (unsigned i = 0; i < 4; ++i) {
+            auto name = std::string(64, 'n') + std::to_string(i);
+            xml += "<!ATTLIST " + name + " kind (x|y) 'x'><!ELEMENT " + name + " (leaf?)>";
+            body += '<' + name + "><leaf/></" + name + '>';
+        }
+        xml += "]><r>" + body + "</r>";
+        CHECK(parse(xml, true).ok);
+        std::size_t element_summaries = 0, attribute_summaries = 0;
+        Options summary_options(Validation::dtd);
+        PushParser summaries(summary_options, [&](const Event& e) {
+            if (e.declaration_kind == DeclarationKind::element) {
+                ++element_summaries;
+                CHECK(e.declared_type == (e.name == "r" ? "ANY" : e.name == "leaf" ? "EMPTY" : "children"));
+            } else if (e.declaration_kind == DeclarationKind::attribute) {
+                ++attribute_summaries;
+                CHECK(e.owner_name.starts_with(std::string(64, 'n')) && e.name == "kind" && e.declared_type == "ENUMERATION");
+                CHECK(e.text == "x" && e.attribute_default == AttributeDefault::value);
+                CHECK(e.enumeration.size() == 2 && e.enumeration[0] == "x" && e.enumeration[1] == "y");
+            }
+            return true;
+        });
+        CHECK(summaries.feed(xml, true).has_value());
+        CHECK(element_summaries == 6 && attribute_summaries == 4);
+        bool succeeded = false;
+        for (std::size_t allowance = 0; allowance < 512 && !succeeded; ++allowance) {
+            FailingMemory memory(allowance);
+            try {
+                Options o(Validation::dtd); o.memory = &memory;
+                PushParser p(o, [](const Event&) { return true; }); auto result = p.feed(xml, true);
+                succeeded = result.has_value();
+                if (!result) CHECK(result.error().code == ErrorCode::resource_limit);
+            } catch (const std::bad_alloc&) {}
+            CHECK(memory.live == 0);
+        }
+        CHECK(succeeded);
+    }
     std::cout << "Failures: " << failures << '\n'; return failures ? 1 : 0;
 }

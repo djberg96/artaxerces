@@ -40,7 +40,9 @@ DTD validity includes declarations, content models, attribute types/defaults/fix
 
 ## Allocation and limits
 
-Grammar objects are move-only so vector growth preserves their allocator even on standard libraries whose unordered-container moves can throw. Variable parser buffers, grammar tables, identity tables, and event storage use a parser-owned counting `std::pmr::memory_resource`. Callers can supply an upstream resource for allocation control and failure injection. `memory_stats()` reports live/peak requested bytes and allocation count. These counters exclude the fixed engine object, standard-library overhead in handlers/resolvers, and owning diagnostic/source-identity strings. Process RSS measurements complement the counters.
+The element-name table owns declaration records directly in its PMR nodes. Rehashing preserves record addresses and reallocates bucket storage, avoiding spare records and overlapping arrays of large objects. Open elements refer directly to their declarations. Element and attribute summary events use table iteration order, consistent with the API's lack of a source-order guarantee. Other grammar objects remain move-only so vector growth preserves their allocator even on standard libraries whose unordered-container moves can throw.
+
+Variable parser buffers, grammar tables, identity tables, and event storage use a parser-owned counting `std::pmr::memory_resource`. Callers can supply an upstream resource for allocation control and failure injection. `memory_stats()` reports live/peak requested bytes and allocation count. These counters exclude the fixed engine object, allocator bookkeeping and rounding, standard-library overhead in handlers/resolvers, and owning diagnostic/source-identity strings. Process RSS measurements complement the counters.
 
 Defaults:
 

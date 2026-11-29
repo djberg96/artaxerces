@@ -326,8 +326,8 @@ struct DtdMisc {
     DtdMisc(EventKind k, SV n, SV t, std::pmr::memory_resource* r) : kind(k), name(n, r), text(t, r) {}
 };
 struct OpenElement {
-    Str name; std::size_t declaration; Indices allowed; std::size_t namespace_start;
-    explicit OpenElement(std::pmr::memory_resource* r) : name(r), declaration(0), allowed(r), namespace_start(0) {}
+    Str name; const ElementDecl* declaration = nullptr; Indices allowed; std::size_t namespace_start;
+    explicit OpenElement(std::pmr::memory_resource* r) : name(r), allowed(r), namespace_start(0) {}
 };
 struct Binding {
     Str prefix, uri; std::size_t previous = static_cast<std::size_t>(-1);
@@ -349,18 +349,21 @@ public:
     std::uint64_t token_previous_end = 0;
     Vec<EntityInput> inputs;
     Vec<Entity> entities;
-    Vec<ElementDecl> declarations;
+    // Node ownership avoids spare/overlapping arrays of large records. References
+    // remain valid when this table rehashes; all node storage uses the budget.
+    StringMap<ElementDecl> declarations;
     Vec<Notation> notations;
     Vec<DtdMisc> dtd_misc;
     Vec<OpenElement> elements;
     Vec<Binding> bindings;
-    StringMap<std::size_t> declaration_index, general_index, parameter_index, namespace_index;
+    StringMap<std::size_t> general_index, parameter_index, namespace_index;
     StringSet notation_names, ids, refs;
     Event event;
     Str token, text, reference, root_name, last_external_identity;
     int right_brackets = 0;
     bool dtd_events_pending = false, skipped_pending = false;
     std::size_t dtd_stage = 0, dtd_index = 0, dtd_attr_index = 0;
+    StringMap<ElementDecl>::const_iterator dtd_declaration;
     enum class Lex { data, markup, ref } lex = Lex::data;
     Location token_location, text_location;
     std::optional<Error> failure;
@@ -371,7 +374,7 @@ public:
     char quote = 0; int brackets = 0; bool dtd_comment = false, dtd_pi = false;
     std::size_t entity_bytes = 0, entity_references = 0;
     explicit Engine(Options o) : options(std::move(o)), budget(options.memory, options.limits.live_bytes), r(&budget),
-      main(r, options.source_name), external_origin(r), token_origin(r), inputs(r), entities(r), declarations(r), notations(r), dtd_misc(r), elements(r), bindings(r), declaration_index(r), general_index(r), parameter_index(r), namespace_index(r), notation_names(r), ids(r), refs(r),
+      main(r, options.source_name), external_origin(r), token_origin(r), inputs(r), entities(r), declarations(r), notations(r), dtd_misc(r), elements(r), bindings(r), general_index(r), parameter_index(r), namespace_index(r), notation_names(r), ids(r), refs(r),
       event(r), token(r), text(r), reference(r), root_name(r), last_external_identity(r) {}
     bool validating() const { return options.validation == Validation::dtd; }
     void validity(bool ok, SV message) const { if (!ok && validating()) fail(ErrorCode::validity, message); }
@@ -391,11 +394,11 @@ public:
         if (++entity_references > options.limits.entity_references || n > options.limits.entity_bytes || entity_bytes > options.limits.entity_bytes - n) fail(ErrorCode::resource_limit, "Entity expansion budget exceeded");
         entity_bytes += n;
     }
-    std::size_t find_decl(SV name, bool create = false) {
-        auto found = declaration_index.find(name); if (found != declaration_index.end()) return found->second;
-        if (!create) return static_cast<std::size_t>(-1);
-        declarations.emplace_back(r); declarations.back().name = name;
-        auto index = declarations.size() - 1; declaration_index.emplace(Str(name, r), index); return index;
+    ElementDecl* find_decl(SV name, bool create = false) {
+        auto found = declarations.find(name); if (found != declarations.end()) return &found->second;
+        if (!create) return nullptr;
+        auto [inserted, unused] = declarations.try_emplace(Str(name, r), r);
+        inserted->second.name = name; return &inserted->second;
     }
     Entity* find_entity(SV name, bool parameter = false) {
         auto& index = parameter ? parameter_index : general_index;
@@ -691,13 +694,13 @@ class DtdParser {
         Cursor c(value); c.need("<!");
         if (c.take("ELEMENT")) {
             c.require_ws(); auto name = c.name(); e.check_name(name); c.require_ws();
-            auto idx = e.find_decl(name, true); bool duplicate = e.declarations[idx].declared;
+            auto* declaration = e.find_decl(name, true); bool duplicate = declaration->declared;
             ElementDecl parsed(e.r); parsed.name = name; parsed.declared = true; parsed.external = external_markup;
             ModelBuilder builder(e, c, parsed.model); builder.build(); c.ws(); c.need(">"); c.finish();
             e.validity(!duplicate, "Duplicate element declaration");
-            if (!duplicate) { parsed.attrs = std::move(e.declarations[idx].attrs); parsed.attr_index = std::move(e.declarations[idx].attr_index); e.declarations[idx] = std::move(parsed); }
+            if (!duplicate) { parsed.attrs = std::move(declaration->attrs); parsed.attr_index = std::move(declaration->attr_index); *declaration = std::move(parsed); }
         } else if (c.take("ATTLIST")) {
-            c.require_ws(); auto element = c.name(); e.check_name(element); auto idx = e.find_decl(element, true);
+            c.require_ws(); auto element = c.name(); e.check_name(element); auto* declaration = e.find_decl(element, true);
             for (;;) {
                 bool separated = c.ws(); if (c.take(">")) break;
                 if (!separated) fail(ErrorCode::syntax, "Missing whitespace in ATTLIST");
@@ -725,8 +728,8 @@ class DtdParser {
                 }
                 if (d.name == "xml:space") e.validity(d.type == "ENUMERATION" && std::all_of(d.enumeration.begin(), d.enumeration.end(), [](const auto& n) { return n == "default" || n == "preserve"; }), "xml:space must enumerate default and/or preserve");
                 e.validity(d.type != "ID" || d.mode == AttrDecl::required || d.mode == AttrDecl::implied, "ID attribute cannot have a default");
-                auto& attrs = e.declarations[idx].attrs;
-                auto& index = e.declarations[idx].attr_index;
+                auto& attrs = declaration->attrs;
+                auto& index = declaration->attr_index;
                 if (!index.contains(d.name)) { index.emplace(Str(d.name, e.r), attrs.size()); attrs.push_back(std::move(d)); }
             }
             c.finish();
@@ -863,7 +866,8 @@ void Engine::validate_attribute(SV value, const AttrDecl& decl, bool instance) {
 void Engine::declarations_complete() {
     if (!validating()) return;
     for (const auto& ent : entities) if (!ent.notation.empty()) validity(notation_names.contains(ent.notation), "Unparsed entity uses an undeclared notation");
-    for (const auto& elem : declarations) {
+    for (const auto& declaration : declarations) {
+        const auto& elem = declaration.second;
         std::size_t id_count = 0, notation_count = 0;
         for (const auto& attr : elem.attrs) {
             id_count += attr.type == "ID"; notation_count += attr.type == "NOTATION";
@@ -920,8 +924,8 @@ void Engine::start_tag() {
     Cursor c(token); c.need("<"); auto name = c.name(); check_name(name);
     reset_event(EventKind::start_element, token_location); event.name = name;
     auto declaration = find_decl(name);
-    validity(declaration != static_cast<std::size_t>(-1) && declarations[declaration].declared, "Element type is undeclared");
-    const ElementDecl* decl = declaration == static_cast<std::size_t>(-1) ? nullptr : &declarations[declaration];
+    validity(declaration && declaration->declared, "Element type is undeclared");
+    const ElementDecl* decl = declaration;
     bool empty = false;
     SmallSet<SV> provided(r);
     for (;;) {
@@ -935,7 +939,7 @@ void Engine::start_tag() {
     if (!root_seen) { validity(doctype_seen, "DTD validation requires a DOCTYPE"); validity(!doctype_seen || root_name == name, "Root element differs from DOCTYPE"); root_seen = true; }
     if (elements.size() >= options.limits.element_depth) fail(ErrorCode::resource_limit, "Element nesting limit exceeded");
     if (validating() && !elements.empty()) {
-        auto& parent = elements.back(); const auto& model = declarations[parent.declaration].model;
+        auto& parent = elements.back(); const auto& model = parent.declaration->model;
         if (model.kind == Model::empty) validity(false, "Child element in EMPTY content");
         else if (model.kind == Model::mixed) validity(model.mixed_names.contains(name), "Child not allowed in mixed content");
         else if (model.kind == Model::children) {
@@ -998,7 +1002,7 @@ void Engine::end_tag(SV name) {
     if (!inputs.empty() && elements.size() <= inputs.back().entry_depth) fail(ErrorCode::syntax, "Entity closes an element from another entity");
     auto& open = elements.back();
     if (validating()) {
-        const auto& model = declarations[open.declaration].model;
+        const auto& model = open.declaration->model;
         if (model.kind == Model::children) validity(std::find(open.allowed.begin(), open.allowed.end(), model.end) != open.allowed.end(), "Incomplete element content");
     }
     // name can refer to open.name; copy it before popping the stack.
@@ -1020,7 +1024,7 @@ bool Engine::emit_text() {
     }
     bool ignorable = false;
     if (validating()) {
-        const auto& decl = declarations[elements.back().declaration]; const auto& model = decl.model;
+        const auto& decl = *elements.back().declaration; const auto& model = decl.model;
         validity(model.kind != Model::empty, "Character data in EMPTY element");
         if (model.kind == Model::children) { validity(whitespace, "Character data in element-only content"); ignorable = whitespace; validity(!standalone || !decl.external || !whitespace, "External element declaration affects standalone whitespace"); }
     }
@@ -1034,7 +1038,7 @@ bool Engine::emit_text() {
 void Engine::expand_reference() {
     SV ref = reference;
     if (validating() && !elements.empty()) {
-        const auto kind = declarations[elements.back().declaration].model.kind;
+        const auto kind = elements.back().declaration->model.kind;
         validity(kind != Model::empty, "Reference in EMPTY content");
         if (ref.starts_with('#')) validity(kind != Model::children, "Character reference in element-only content");
     }
@@ -1085,18 +1089,18 @@ bool Engine::markup_complete(char32_t ch) {
 bool Engine::process_markup() {
     if (token.starts_with("<!--")) {
         if (token.size() < 7) fail(ErrorCode::syntax, "Malformed comment delimiter");
-        if (validating() && !elements.empty()) validity(declarations[elements.back().declaration].model.kind != Model::empty, "Comment in EMPTY content");
+        if (validating() && !elements.empty()) validity(elements.back().declaration->model.kind != Model::empty, "Comment in EMPTY content");
         SV content = SV(token).substr(4, token.size() - 7);
         if (content.find("--") != SV::npos || ends(content, "-")) fail(ErrorCode::syntax, "Double hyphen in XML comment");
         reset_event(EventKind::comment, token_location); event.text = content; prolog_touched = true;
     } else if (token.starts_with("<![CDATA[")) {
         if (elements.empty()) fail(ErrorCode::syntax, "CDATA outside document element");
-        if (validating()) { auto kind = declarations[elements.back().declaration].model.kind; validity(kind != Model::empty && kind != Model::children, "CDATA in EMPTY or element-only content"); }
+        if (validating()) { auto kind = elements.back().declaration->model.kind; validity(kind != Model::empty && kind != Model::children, "CDATA in EMPTY or element-only content"); }
         text_location = token_location; text = SV(token).substr(9, token.size() - 12);
-        if (text.empty() && validating()) validity(declarations[elements.back().declaration].model.kind != Model::empty, "CDATA in EMPTY content");
+        if (text.empty() && validating()) validity(elements.back().declaration->model.kind != Model::empty, "CDATA in EMPTY content");
         return emit_text();
     } else if (token.starts_with("<?")) {
-        if (validating() && !elements.empty()) validity(declarations[elements.back().declaration].model.kind != Model::empty, "PI in EMPTY content");
+        if (validating() && !elements.empty()) validity(elements.back().declaration->model.kind != Model::empty, "PI in EMPTY content");
         reset_event(EventKind::processing_instruction, token_location);
         parse_pi();
     }
@@ -1113,16 +1117,16 @@ const Event* Engine::next_dtd_event() {
         if (dtd_stage == 0 && dtd_index < dtd_misc.size()) {
             const auto& misc = dtd_misc[dtd_index++]; event.kind = misc.kind; event.name = misc.name; event.text = misc.text; return &event;
         }
-        if (dtd_stage == 1 && dtd_index < declarations.size()) {
-            const auto& d = declarations[dtd_index++];
+        if (dtd_stage == 1 && dtd_declaration != declarations.end()) {
+            const auto& d = (dtd_declaration++)->second;
             if (!d.declared) continue;
             event.declaration_kind = DeclarationKind::element; event.name = d.name;
             event.declared_type = d.model.kind == Model::any ? "ANY" : d.model.kind == Model::empty ? "EMPTY" : d.model.kind == Model::mixed ? "mixed" : "children";
             return &event;
         }
-        if (dtd_stage == 2 && dtd_index < declarations.size()) {
-            const auto& d = declarations[dtd_index];
-            if (dtd_attr_index == d.attrs.size()) { ++dtd_index; dtd_attr_index = 0; continue; }
+        if (dtd_stage == 2 && dtd_declaration != declarations.end()) {
+            const auto& d = dtd_declaration->second;
+            if (dtd_attr_index == d.attrs.size()) { ++dtd_declaration; dtd_attr_index = 0; continue; }
             const auto& a = d.attrs[dtd_attr_index++];
             event.declaration_kind = DeclarationKind::attribute; event.name = a.name; event.owner_name = d.name;
             event.declared_type = a.type; event.text = a.value; event.enumeration = a.enumeration;
@@ -1139,6 +1143,7 @@ const Event* Engine::next_dtd_event() {
             event.name = n.name; event.system_id = n.system; event.public_id = n.public_id; event.has_public_id = n.has_public; event.has_system_id = n.has_system; return &event;
         }
         ++dtd_stage; dtd_index = 0;
+        if (dtd_stage == 1 || dtd_stage == 2) dtd_declaration = declarations.begin();
     }
     dtd_events_pending = false; return nullptr;
 }
