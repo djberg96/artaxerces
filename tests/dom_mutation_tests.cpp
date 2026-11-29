@@ -246,6 +246,56 @@ TEST_CASE("mutation.erase_reclaims_subtrees_and_preserves_other_pointers") {
     take(document.set_attribute(*keep, "a", "still valid")); roundtrip(document);
 }
 
+TEST_CASE("mutation.shared_names_survive_rehash_rename_and_erase") {
+    auto document = doc("<r xmlns:p='urn:p'><p:a/><p:a/></r>");
+    const auto* root = document.document_element(); const auto* first = root->first_child(); const auto* second = root->last_child();
+    const auto original_name = second->name(), original_uri = second->namespace_uri();
+    std::vector<const Node*> extra;
+    for (unsigned i = 0; i < 1024; ++i) {
+        const auto* child = take(document.create_element("q:name" + std::to_string(i), "urn:unique:" + std::to_string(i)));
+        take(document.append_child(*root, *child)); extra.push_back(child);
+    }
+    take(document.rename_element(*first, "p:renamed", "urn:p"));
+    CHECK(original_name == "p:a" && original_uri == "urn:p" && second->local_name() == "a");
+    take(document.erase(*first));
+    for (const auto* child : extra) take(document.erase(*child));
+    CHECK(second->name() == "p:a" && second->namespace_uri() == "urn:p");
+    CHECK(root->children().size() == 1 && root->first_child() == second);
+    roundtrip(document);
+}
+
+TEST_CASE("mutation.obsolete_identifiers_release_storage") {
+    auto document = doc("<r/>"); const auto* root = document.document_element();
+    const auto* survivor = take(document.create_element("survivor"));
+    take(document.append_child(*root, *survivor));
+    auto edit = [&](unsigned i) {
+        const auto suffix = std::to_string(i);
+        const auto* child = take(document.create_element("q:" + std::string(100, 'n') + suffix, "urn:" + std::string(100, 'u') + suffix));
+        take(document.append_child(*root, *child));
+        take(document.rename_element(*survivor, "name" + std::string(100, 'x') + suffix));
+        take(document.rename_element(*survivor, "survivor"));
+        take(document.erase(*child));
+    };
+    edit(0); const auto retained = document.memory_stats().live_bytes;
+    for (unsigned i = 1; i <= 2048; ++i) edit(i);
+    CHECK(document.memory_stats().live_bytes == retained);
+    CHECK(root->last_child() == survivor && survivor->name() == "survivor");
+    roundtrip(document);
+}
+
+TEST_CASE("mutation.short_identifier_history_is_bounded") {
+    auto document = doc("<r/>"); const auto* root = document.document_element();
+    auto edit = [&](unsigned i) {
+        const auto* child = take(document.create_element("n" + std::to_string(i)));
+        take(document.append_child(*root, *child)); take(document.erase(*child));
+    };
+    for (unsigned i = 0; i < 256; ++i) edit(i);
+    const auto retained = document.memory_stats().live_bytes;
+    for (unsigned i = 256; i < 8192; ++i) edit(i);
+    CHECK(document.memory_stats().live_bytes == retained && root->children().empty());
+    roundtrip(document);
+}
+
 struct FailingMemory final : std::pmr::memory_resource {
     std::size_t remaining = std::numeric_limits<std::size_t>::max(), live = 0;
     void* do_allocate(std::size_t bytes, std::size_t alignment) override {

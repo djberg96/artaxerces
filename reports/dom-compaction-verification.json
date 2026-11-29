@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "base_commit": "c0e1347051781f775626932d3ee415aa557b76bf",
+  "working_tree": "uncommitted DOM storage changes",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "checks": {
+    "build": {
+      "command": "cmake --build --preset debug && ctest --preset debug",
+      "passed": 170,
+      "failed": 0,
+      "artifact": {
+        "path": "build/dom-compaction-tests.log",
+        "sha256": "dc4a5c9feeddcf7c54402b687d45a71b76e7325fd92d43e0abd7a6bd85fb3ab4"
+      }
+    },
+    "build-release": {
+      "command": "cmake --build --preset release && ctest --test-dir build-release -C Release --output-on-failure",
+      "passed": 170,
+      "failed": 0,
+      "artifact": {
+        "path": "build-release/dom-compaction-tests.log",
+        "sha256": "1249879feaa6d3916108a845504599a4bca054826516e6e1abc6e61c800d468d"
+      }
+    },
+    "build-asan": {
+      "command": "cmake --build --preset asan && ctest --preset asan",
+      "passed": 168,
+      "failed": 0,
+      "artifact": {
+        "path": "build-asan/dom-compaction-tests.log",
+        "sha256": "b58537614b4c1ea95560bead2d2d435c6be683b3d38dd883b9c96ab81708ce79"
+      }
+    },
+    "build-llvm-shared": {
+      "command": "cmake --build build-llvm-shared && ctest --test-dir build-llvm-shared -C Release --output-on-failure",
+      "passed": 170,
+      "failed": 0,
+      "artifact": {
+        "path": "build-llvm-shared/dom-compaction-tests.log",
+        "sha256": "33bf034792dee3828ff0cedd59a58b028380367fc2f8f70051913813604ea72d"
+      }
+    },
+    "conformance": [
+      {
+        "command": "python3 tools/conformance.py --binary build-release/artaxerces-check --dom --chunk 1 --output build-release/dom-compaction-conformance-dom.json",
+        "summary": {
+          "pass": 3896,
+          "fail": 0,
+          "excluded": 17,
+          "informational": 38,
+          "output_checks": 711
+        },
+        "profile": "XML 1.0 Fifth Edition; Namespaces 1.0 Third Edition; UTF-8/UTF-16",
+        "suite_sha256": "9b61db9f5dbffa545f4b8d78422167083a8568c59bd1129f94138f936cf6fc1f",
+        "artifact": {
+          "path": "build-release/dom-compaction-conformance-dom.json",
+          "sha256": "067b2f109c31de91ccb1844e021a48cb696e00d235d7d3b9ea185209181d8b23"
+        }
+      },
+      {
+        "command": "python3 tools/conformance.py --binary build-release/artaxerces-check --roundtrip --chunk 1 --output build-release/dom-compaction-conformance-roundtrip.json",
+        "summary": {
+          "pass": 3896,
+          "fail": 0,
+          "excluded": 17,
+          "informational": 38,
+          "output_checks": 711
+        },
+        "profile": "XML 1.0 Fifth Edition; Namespaces 1.0 Third Edition; UTF-8/UTF-16",
+        "suite_sha256": "9b61db9f5dbffa545f4b8d78422167083a8568c59bd1129f94138f936cf6fc1f",
+        "artifact": {
+          "path": "build-release/dom-compaction-conformance-roundtrip.json",
+          "sha256": "a88382d852b18760b2b1fe40c9416e6e64f212c1e4bed17c71684f4a3556b2ac"
+        }
+      },
+      {
+        "command": "python3 tools/conformance.py --binary build-asan/artaxerces-check --roundtrip --chunk 1 --output build-asan/dom-compaction-conformance-roundtrip.json",
+        "summary": {
+          "pass": 3896,
+          "fail": 0,
+          "excluded": 17,
+          "informational": 38,
+          "output_checks": 711
+        },
+        "profile": "XML 1.0 Fifth Edition; Namespaces 1.0 Third Edition; UTF-8/UTF-16",
+        "suite_sha256": "9b61db9f5dbffa545f4b8d78422167083a8568c59bd1129f94138f936cf6fc1f",
+        "artifact": {
+          "path": "build-asan/dom-compaction-conformance-roundtrip.json",
+          "sha256": "a88382d852b18760b2b1fe40c9416e6e64f212c1e4bed17c71684f4a3556b2ac"
+        }
+      }
+    ],
+    "expat": {
+      "expat_version": "expat_2.7.4",
+      "oracle_controls_passed": 8,
+      "cases": 336,
+      "passed": 336,
+      "artifact": {
+        "path": "build-release/roundtrip-expat.json",
+        "sha256": "28ec97561b1b2854027d39282f3a4691f4eedc47a002b1fa05c8bac0d7622cf1"
+      }
+    },
+    "fuzz": [
+      {
+        "command": "build-fuzz/artaxerces-fuzz -max_total_time=300 -artifact_prefix=build-fuzz/ .cache/fuzz-corpus",
+        "runs": 315471,
+        "seconds": 301,
+        "exit_code": 0,
+        "binary_sha256": "5cbbcf613b6d73b399d2cfc53f66cb1f61aaf40d2c3834bf02684f2253789cc0",
+        "artifact": {
+          "path": "build-fuzz/dom-compaction-fuzz.log",
+          "sha256": "86def96c1dc8b888916a54d0503c17163161054a0dfd1c1bea9ec206cfd0417b"
+        }
+      },
+      {
+        "command": "build-fuzz/artaxerces-fuzz-external -max_total_time=300 -artifact_prefix=build-fuzz/ .cache/external-fuzz-corpus",
+        "runs": 91917,
+        "seconds": 301,
+        "exit_code": 0,
+        "binary_sha256": "292ed57d4a25aee683659112d6b63db65a57c02d8c13a9b18cba31047fbe4f7c",
+        "artifact": {
+          "path": "build-fuzz/dom-compaction-fuzz-external.log",
+          "sha256": "d422fa785bf0f1a9600a0bd89c1703c256d098d65b7acc5846cd0f63fd61e453"
+        }
+      }
+    ],
+    "sanitized_profiler": {
+      "command": "cmake --build build-asan-tools --target artaxerces-memory && build-asan-tools/artaxerces-memory --dom wf .cache/dom-comparison/unique_names.xml",
+      "nodes": 16386,
+      "node_object_bytes": 160,
+      "live_after_destruction": 0,
+      "artifact": {
+        "path": "build-asan-tools/dom-compaction-profile.json",
+        "sha256": "1749e18c2bc8dac42e49cdd7c0f9aa1e795d3656eaba539fe9ef10baabe57e66"
+      }
+    },
+    "controlled_comparison": {
+      "command": [
+        "tools/dom_compare.py",
+        "--before",
+        ".cache/dom-before-c0e1347/artaxerces-dom-bench",
+        "--before-profiler",
+        ".cache/dom-before-c0e1347/artaxerces-memory",
+        "--before-commit",
+        "c0e1347",
+        "--output",
+        "reports/dom-compaction.json"
+      ],
+      "comparisons": 30,
+      "native_timed_samples": 300,
+      "allocation_profiles": 60,
+      "artifact": {
+        "path": "reports/dom-compaction.json",
+        "sha256": "eb09e49700850d3e538a0dc0191bea10b28c5d1cc8cdd2a07ec4617281cd4b24"
+      }
+    },
+    "library_comparison": {
+      "command": [
+        "tools/dom_benchmark.py",
+        "--sizes",
+        "1048576",
+        "--repeats",
+        "5",
+        "--output",
+        "reports/dom-compaction-libraries.json"
+      ],
+      "versions": {
+        "artaxerces": "0.1.0",
+        "libxml2": "2.15.4",
+        "xerces": "3.3.0"
+      },
+      "comparisons": 42,
+      "native_timed_samples": 210,
+      "oracle_controls_passed": 7,
+      "artifact": {
+        "path": "reports/dom-compaction-libraries.json",
+        "sha256": "6062986d4a105ab3eb1feb293b60a4d38a731ebe1c40cec1930b0b77107181ea"
+      }
+    }
+  },
+  "remote_ci": "not_run_for_this_revision",
+  "compatibility": "Public source API unchanged; Node binary layout changed; consumers must rebuild.",
+  "source_sha256": {
+    ".github/workflows/ci.yml": "2b54d329c3c843ab7b0a0c2d73845c6731feae6c1afa280036662423df1da4b6",
+    "CMakeLists.txt": "9a2d6b6e3be92e85f75dcb729bb25701268396858b6948162d92fe469bedb1b5",
+    "README.md": "f5fc324c77fc79304e23af4ac6eb690c76b09b9da958adfcb53fd20c1874f868",
+    "benchmarks/allocation_tracker.hpp": "ccd4e98c38cd613f845fedb690fdf07e824b11c4ece42cc5907a79b5eb96299c",
+    "benchmarks/benchmark_support.hpp": "f8b9d9ee989a0d1b5961611003d8c0ab6746279a981c8992138fba5905574eeb",
+    "benchmarks/dom_worker.cpp": "af130a1f484faf23c123ebb0ed75b7d5b0144201f1a09aab2d865b772f55256f",
+    "benchmarks/memory_profile.cpp": "1320cac5a089ffd6dcc7876d3946e1fbab282823cd51cf7890ea4e8080cd467d",
+    "benchmarks/worker.cpp": "07949e5f53ce7a32db25ea2ad95c797e589cdb0e3e85629330cd4c2aaddde9ab",
+    "benchmarks/xerces_entity_repro.cpp": "074e957fbeade8f906e6255641a2cabc17c49eaef6c6dc900a00a2f89b50bbac",
+    "cmake/InstalledConsumer.cmake": "765108bcf578a7b16ba52b6e0febc1519c49d198d309bdd4c4ac5c8d35681b38",
+    "cmake/TestCases.cmake": "e1dcc41e175b3b234756413c5b13267a78ab0beda9d5bd90b7b0c16267d4b382",
+    "cmake/artaxercesConfig.cmake.in": "dd8ab1ec35b9563eae4bb2c8c96a2350af9b4ebc38b5acad5c0cf70777ae60df",
+    "docs/design.md": "db250093e3d80549c8358d4ccaddcd812e33204be6cd5f53416f82f52b66c3fd",
+    "docs/dom-memory.md": "0dfa9b1a3d83d44cda91acb9bbfdb37c2455ac5590e30c29b3934d9535668cbb",
+    "docs/entity-investigation.md": "7367dc0f856d7980fdb7aa7e72f820772d60b218f5799c07b04f88649bb7eb91",
+    "docs/grammar-memory.md": "f2e093afe72a1da41eaee541e51b7ccf238c9a038649579a70675bd0de8b86ff",
+    "docs/measurements.md": "990717f2b8b798e596dd790247a281dd4c2da4f6b55df4e65c3fdbd095e33ffa",
+    "docs/stabilization.md": "2269d343e06a528f9ea7a9632ad4e35a3a0f6fb8294d9d602eda3c23dcf55898",
+    "docs/testing.md": "59896747c77a72b0488ff6132f70a59788aac202c7011e1caa8d0bd8c4016efb",
+    "include/artaxerces/dom.hpp": "5d184954a19a6271224f19e9ce26257870159636bfd199e9c50883e45769e697",
+    "include/artaxerces/parser.hpp": "5fb54d9ac969f76ce06dd9e721ad296d50c12610b48ad179ce99c2ffca56d9a6",
+    "include/artaxerces/serializer.hpp": "1d628bfec5cfc020ca5837699040624be1e2d1aaa070d0b7d202187334eef21f",
+    "src/budget.hpp": "85c9a41444f9b55bc051695bfd15993ece7e320c143f7ef7f9e96ce0b88397f6",
+    "src/dom.cpp": "37212ca4ceeb03af0d690e7ad186b13caa2f454543f676989d392431a8529466",
+    "src/dom_atoms.hpp": "436495291422ffb3291500d4cee89628dccf3d01daad41339455be531b713acc",
+    "src/dom_mutation.cpp": "051a5a06461349042b743a8d2e3f8d58bff1bfe1ba84e1f7fc79d6455c158c32",
+    "src/dom_storage.hpp": "9f5c28024de2e6b811132951b7bd7ef0c7e5bd6cc7488e13c5e5e86901d963ea",
+    "src/parser.cpp": "d65e47f72978b947f6d9994cf605b2c8279f5be79d1f7720fe6677fdaae66d46",
+    "src/serializer.cpp": "fe2532840fc8abd2d2b237b8552a89c9a41e0471ff905d01536ee4635638fe6e",
+    "src/xml_chars.hpp": "fbabf496b58150a8ce00a9fdac83931665c40d732ab36c6eb75b1ba06e5cb6a8",
+    "tests/benchmark_tests.cpp": "61b9befefe178d547bd09baa41217c71aa7d523fa6f3b8d0b4d89938b315815f",
+    "tests/dom_mutation_tests.cpp": "a7718f2778785502f4cb4174eba39f8f316880feff2be84a9104c466d0cd8649",
+    "tests/dom_tests.cpp": "4f98d1700349e8555e1038d1b07e5f8c7da7fee097d9a863bfb5f29fefbb915d",
+    "tests/installed/CMakeLists.txt": "b7916a5cb38e174dda70d789fb822ab2d81da722e4482f569a7aec7752f7576b",
+    "tests/installed/main.cpp": "464f10afb92937e62b7e9de4ee7edb17b6887b279e38a2f553cb3ad612bc1ee5",
+    "tests/mutation_cases.hpp": "898743fea8019f61218bf9ac65af733b81db3c3c36e4f8dd970e622ff1cd8019",
+    "tests/parser_tests.cpp": "736d16616378e26bd8740e76f36a4daaeb49ed4c3ff0cbedbb12d6b2d6059ff8",
+    "tests/roundtrip_tests.cpp": "065bd986d2edd768e4dd1da16b5f822cf33faba3bf406a188fa4175ffa47fac9",
+    "tests/serializer_tests.cpp": "82085018d47340a29997c9c22ae78495434c05f9825cd02814e919a405f94333",
+    "tests/test.hpp": "f598111609c9c956c8feee6eb45aae4434e3dc06392e7d58d0c84abd5bfdf7a3",
+    "tools/benchmark.py": "3fb313be67fe1ad3e4564696c6383a820e2e58f0071534128e82c81e6ec0e2e1",
+    "tools/canonical.hpp": "0dbfb712f1e4ecbcd9b98d526b310b4a006bb364a9e5b7c62a3c46294a4c900b",
+    "tools/conformance.py": "2704f521c48e6e31760b9d77c9e89b7012f9b631d1d3d0e2bbcbb5c5687c9919",
+    "tools/core_compare.py": "e4be00d1e170196cdde79a3222083f38ee7919f9b9d98d3121951d6575b8e56b",
+    "tools/differential.py": "164ec32d93ce824515a098abb19d2c6cc2c905b35d7027c1eaf653a040d961a3",
+    "tools/dom_benchmark.py": "25e7673ad69389b330295a81c48121b5fbeb9d2f96c965672827ff309e737ee1",
+    "tools/dom_compare.py": "8a94b9bb4f8d99088b941ff2a2cdc27cb02487075fed80e3f48785f126e6c5bc",
+    "tools/dom_events.hpp": "64a10638eeec3412eb646480b27105ee89377026535a365280bbc75248343cec",
+    "tools/dom_signature.hpp": "d4d0d75f7c7b04d62c95083d9b5def38ddc48e0806061d0caa00a2869e85c5b3",
+    "tools/entity_audit.py": "0fa0377d5a7d517bd1d729bd45db24d529ee01209d85f818b48659d1ced46c2a",
+    "tools/grammar_audit.py": "7a2c17e959dd2ed8f9e379a2d22c6df169eef0f215c4243be0ac0ce22213ccfe",
+    "tools/memory.py": "0ee2b4d2fdae8400948b08eb2bdf9db3190c80ebb9f8b72b61b8e6579bdb0ac9"
+  }
+}

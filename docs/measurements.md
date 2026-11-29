@@ -276,3 +276,7 @@ The following medians use the approximately 1 MiB streamed inputs with DTD valid
 | dtd | 135.02 | 244.14 | 122.66 |
 
 Artaxerces trails libxml2 in DOM parsing on these fixtures, while serialization varies by workload. The node-heavy memory gap is substantial: the element fixture retains about 80 MiB of requested Artaxerces storage versus 30 MiB for libxml2 and 63 MiB for Xerces. The corresponding median native after-parse RSS high-water marks are 93.56 MiB, 38.50 MiB, 75.78 MiB, respectively. These are different memory metrics. Compact node/child storage is a measured next target; the streaming allocation plateau does not apply to an owning tree. No general throughput or memory advantage is claimed.
+
+## DOM storage follow-up
+
+The [DOM storage investigation](dom-memory.md) follows up on the `c0e1347` baseline above. Allocation histograms identify the 304-byte node object as approximately 95% of retained storage on the element fixture. The changed representation uses 160-byte nodes on this platform, shares identifiers, and reduces retained requested allocation from about 80 MiB to 44 MiB. The [controlled comparison](../reports/dom-compaction.json) retains before/after samples and profiles, including distinct-name/URI stress cases and measured parsing/editing costs. The [fresh library comparison](../reports/dom-compaction-libraries.json) records the changed build separately from this historical baseline.

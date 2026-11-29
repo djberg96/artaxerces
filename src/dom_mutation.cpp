@@ -94,15 +94,15 @@ class DomEditor {
     std::size_t stage(Node& node) {
         for (std::size_t i = 0; i < edits_.size(); ++i) if (edits_[i].node == &node) return i;
         auto& edit = edits_.emplace_back(&node, &storage_.budget);
-        edit.attributes.reserve(node.attributes_.size() + 2);
-        for (const auto& a : node.attributes_) {
+        edit.attributes.reserve(node.attribute_nodes().size() + 2);
+        for (const auto& a : node.attribute_nodes()) {
             auto& copy = edit.attributes.emplace_back(&storage_.budget);
             copy.name = a.name; copy.local_name = a.local_name; copy.namespace_uri = a.namespace_uri;
             copy.value = a.value; copy.type = a.type; copy.defaulted = a.defaulted;
         }
         return edits_.size() - 1;
     }
-    void commit() noexcept { for (auto& edit : edits_) edit.node->attributes_.swap(edit.attributes); }
+    void commit() noexcept { for (auto& edit : edits_) edit.node->attribute_nodes().swap(edit.attributes); }
     static const Attribute* local_binding(std::span<const Attribute> attrs, SV p) {
         for (const auto& a : attrs) if (a.namespace_uri == xmlns_uri &&
             (p.empty() ? a.name == "xmlns" : SV(a.name).starts_with("xmlns:") && SV(a.name).substr(6) == p)) return &a;
@@ -128,7 +128,7 @@ class DomEditor {
     }
     void freeze_children(Node& node, SV p, SV old_uri) {
         if (!p.empty() && old_uri.empty()) return;
-        for (const auto* child : node.children_) if (child->kind() == NodeKind::element && !local_binding(child->attributes(), p)) {
+        for (const auto* child : node.child_nodes()) if (child->kind() == NodeKind::element && !local_binding(child->attributes(), p)) {
             const auto index = stage(const_cast<Node&>(*child));
             xmlns(edits_[index].attributes, p, old_uri);
         }
@@ -145,7 +145,7 @@ class DomEditor {
         freeze_children(node, p, old_uri);
     }
     void check_bindings(const Node& node, std::span<const Attribute> attrs) {
-        if (proposed_scope(attrs, node.parent_, prefix(node.name_)) != node.namespace_uri_)
+        if (proposed_scope(attrs, node.parent_, prefix(node.name())) != node.namespace_uri())
             fail(ErrorCode::namespace_error, "Namespace edit changes the element's expanded name", &node);
         for (const auto& a : attrs) if (a.namespace_uri != xmlns_uri && !prefix(a.name).empty() &&
             proposed_scope(attrs, node.parent_, prefix(a.name)) != a.namespace_uri)
@@ -154,13 +154,13 @@ class DomEditor {
     void freeze_move(Node& node, const Node* destination) {
         if (!storage_.namespaces || node.kind_ != NodeKind::element || node.parent_ == destination) return;
         auto preserve = [&](SV p, SV uri) {
-            if (p == "xml" || local_binding(node.attributes_, p) || scope(destination, p) == uri) return;
+            if (p == "xml" || local_binding(node.attribute_nodes(), p) || scope(destination, p) == uri) return;
             const auto index = stage(node);
             if (!local_binding(edits_[index].attributes, p)) xmlns(edits_[index].attributes, p, uri);
         };
         preserve({}, scope(node.parent_, {}));
         for (auto* ancestor = node.parent_; ancestor; ancestor = ancestor->parent_)
-            for (const auto& a : ancestor->attributes_) if (a.namespace_uri == xmlns_uri && a.name != "xmlns") {
+            for (const auto& a : ancestor->attributes()) if (a.namespace_uri == xmlns_uri && a.name != "xmlns") {
                 const auto p = SV(a.name).substr(6);
                 preserve(p, scope(node.parent_, p));
             }
@@ -197,7 +197,7 @@ class DomEditor {
                     doctype = true;
                 }
             };
-            for (const auto* n : parent.children_) { if (n == reference) visit(&child); if (n != &child) visit(n); }
+            for (const auto* n : parent.child_nodes()) { if (n == reference) visit(&child); if (n != &child) visit(n); }
             if (!reference) visit(&child);
         }
         std::size_t parent_depth = 0;
@@ -208,7 +208,7 @@ class DomEditor {
     }
     void unlink(Node& node) noexcept {
         if (!node.parent_) return;
-        auto& siblings = node.parent_->children_;
+        auto& siblings = node.parent_->child_nodes();
         // Text replacement detaches from the back. Avoid scanning every child
         // for each removal, which makes clearing a wide element quadratic.
         const auto position = siblings.back() == &node ? siblings.end() - 1 : std::find(siblings.begin(), siblings.end(), &node);
@@ -221,10 +221,10 @@ class DomEditor {
         node.parent_ = node.previous_ = node.next_ = nullptr;
     }
     static void link(Node& parent, Node& child, const Node* reference) {
-        const auto position = reference ? std::find(parent.children_.begin(), parent.children_.end(), reference) : parent.children_.end();
-        child.previous_ = position == parent.children_.begin() ? nullptr : const_cast<Node*>(*(position - 1));
-        child.next_ = position == parent.children_.end() ? nullptr : const_cast<Node*>(*position);
-        parent.children_.insert(position, &child); // Capacity is reserved before committing.
+        const auto position = reference ? std::find(parent.child_nodes().begin(), parent.child_nodes().end(), reference) : parent.child_nodes().end();
+        child.previous_ = position == parent.child_nodes().begin() ? nullptr : const_cast<Node*>(*(position - 1));
+        child.next_ = position == parent.child_nodes().end() ? nullptr : const_cast<Node*>(*position);
+        parent.child_nodes().insert(position, &child); // Capacity is reserved before committing.
         child.parent_ = &parent;
         if (child.previous_) child.previous_->next_ = &child;
         if (child.next_) child.next_->previous_ = &child;
@@ -247,21 +247,21 @@ class DomEditor {
                 fail(ErrorCode::syntax, "XML is a reserved processing-instruction target");
         }
         auto* node = storage_.make_node(kind);
-        try { node->value_ = value; node->name_ = target; node->source_ = "<generated>"; }
+        try { node->mutable_value() = value; storage_.atoms.assign(node->mutable_name(), target); storage_.atoms.assign(node->source_, "<generated>"); }
         catch (...) { storage_.destroy_node(node); throw; }
         return node;
     }
 public:
     explicit DomEditor(DomStorage& storage) : storage_(storage), edits_(&storage.budget) {}
-    void root_source(SV source) { storage_.root->source_ = source; }
+    void root_source(SV source) { storage_.atoms.assign(storage_.root->source_, source); }
     const Node* create_element(SV spelling, SV uri) {
         const auto parts = name(spelling, storage_.namespaces);
         uri = expanded_uri(parts, uri, false);
         if (!storage_.depth_limit) fail(ErrorCode::resource_limit, "Element nesting limit is zero");
         auto* node = storage_.make_node(NodeKind::element);
         try {
-            node->name_ = spelling; node->local_name_ = parts.local; node->namespace_uri_ = uri; node->source_ = "<generated>";
-            if (storage_.namespaces && !uri.empty() && parts.prefix != "xml") xmlns(node->attributes_, parts.prefix, uri);
+            storage_.atoms.assign(node->mutable_name(), spelling); storage_.atoms.assign(node->data_.element.uri, uri); storage_.atoms.assign(node->source_, "<generated>");
+            if (storage_.namespaces && !uri.empty() && parts.prefix != "xml") xmlns(node->attribute_nodes(), parts.prefix, uri);
         } catch (...) { storage_.destroy_node(node); throw; }
         return node;
     }
@@ -273,7 +273,7 @@ public:
         hierarchy(parent, child, reference);
         if (reference == &child || (child.parent_ == &parent && !reference && !child.next_)) return;
         freeze_move(child, &parent);
-        parent.children_.reserve(parent.children_.size() + (child.parent_ != &parent ? 1u : 0u));
+        parent.child_nodes().reserve(parent.child_nodes().size() + (child.parent_ != &parent ? 1u : 0u));
         commit();
         unlink(child);
         link(parent, child, reference);
@@ -300,7 +300,7 @@ public:
         }
         auto* node = &root;
         for (;;) {
-            if (!node->children_.empty()) { node = const_cast<Node*>(node->children_.front()); continue; }
+            if (node->first_child()) { node = const_cast<Node*>(node->first_child()); continue; }
             for (;;) {
                 const bool done = node == &root;
                 auto* next = node->next_; auto* parent = node->parent_;
@@ -316,12 +316,13 @@ public:
         if (node.kind_ != NodeKind::element) fail(ErrorCode::invalid_state, "Only element names can be changed", &node);
         const auto parts = name(spelling, storage_.namespaces);
         uri = expanded_uri(parts, uri, false);
-        std::pmr::string new_name(spelling, &storage_.budget), local(parts.local, &storage_.budget), new_uri(uri, &storage_.budget);
+        auto new_name = storage_.atoms.get(spelling);
+        auto new_uri = storage_.atoms.get(uri);
         const auto index = stage(node);
         ensure_binding(node, index, parts.prefix, uri, spelling, uri);
         commit();
-        node.name_.swap(new_name); node.local_name_.swap(local); node.namespace_uri_.swap(new_uri);
-        for (const auto* child : node.children_) if (child->kind() == NodeKind::text) const_cast<Node*>(child)->ignorable_whitespace_ = false;
+        new_name.swap_into(node.data_.element.name); new_uri.swap_into(node.data_.element.uri);
+        for (const auto* child : node.child_nodes()) if (child->kind() == NodeKind::text) const_cast<Node*>(child)->ignorable_whitespace_ = false;
     }
     void attribute(const Node& argument, SV spelling, SV value, SV uri) {
         auto& node = owned(argument);
@@ -350,21 +351,21 @@ public:
             const auto p = spelling == "xmlns" ? SV{} : parts.local;
             const auto old_uri = scope(&node, p);
             if (old_uri != value) freeze_children(node, p, old_uri);
-        } else if (storage_.namespaces && !parts.prefix.empty()) ensure_binding(node, index, parts.prefix, uri, node.name_, node.namespace_uri_);
+        } else if (storage_.namespaces && !parts.prefix.empty()) ensure_binding(node, index, parts.prefix, uri, node.name(), node.namespace_uri());
         commit();
     }
     bool remove_attribute(const Node& argument, SV first, SV local, bool expanded) {
         auto& node = owned(argument);
         if (node.kind_ != NodeKind::element) fail(ErrorCode::invalid_state, "Attributes require an element", &node);
-        const auto found = std::find_if(node.attributes_.begin(), node.attributes_.end(), [&](const auto& a) {
+        const auto found = std::find_if(node.attribute_nodes().begin(), node.attribute_nodes().end(), [&](const auto& a) {
             return expanded ? a.namespace_uri == first && a.local_name == local : a.name == first;
         });
-        if (found == node.attributes_.end()) return false;
+        if (found == node.attribute_nodes().end()) return false;
         const bool declaration = storage_.namespaces && found->namespace_uri == xmlns_uri;
         const SV p = declaration && found->name != "xmlns" ? SV(found->name).substr(6) : SV{};
         const auto index = stage(node);
         auto& attrs = edits_[index].attributes;
-        attrs.erase(attrs.begin() + (found - node.attributes_.begin()));
+        attrs.erase(attrs.begin() + (found - node.attribute_nodes().begin()));
         if (declaration) {
             check_bindings(node, attrs);
             const auto old_uri = scope(&node, p);
@@ -378,18 +379,18 @@ public:
             fail(ErrorCode::invalid_state, "Only text, comment, or PI data can be changed", &node);
         data(node.kind_, value);
         std::pmr::string replacement(value, &storage_.budget);
-        node.value_.swap(replacement); node.ignorable_whitespace_ = false;
+        node.mutable_value().swap(replacement); node.ignorable_whitespace_ = false;
     }
     void text_content(const Node& argument, SV value) {
         auto& node = owned(argument);
         if (node.kind_ != NodeKind::element) fail(ErrorCode::invalid_state, "Text-content replacement requires an element", &node);
         text(value);
-        for (const auto* child : node.children_) freeze_move(const_cast<Node&>(*child), nullptr);
+        for (const auto* child : node.child_nodes()) freeze_move(const_cast<Node&>(*child), nullptr);
         Node* replacement = value.empty() ? nullptr : fresh(NodeKind::text, value);
-        try { if (replacement) node.children_.reserve(std::max<std::size_t>(1, node.children_.size())); }
+        try { if (replacement) node.child_nodes().reserve(std::max<std::size_t>(1, node.child_nodes().size())); }
         catch (...) { if (replacement) storage_.destroy_node(replacement); throw; }
         commit();
-        while (!node.children_.empty()) unlink(*const_cast<Node*>(node.children_.back()));
+        while (!node.child_nodes().empty()) unlink(*const_cast<Node*>(node.child_nodes().back()));
         if (replacement) link(node, *replacement, nullptr);
     }
 };

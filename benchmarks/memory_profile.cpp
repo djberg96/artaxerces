@@ -1,4 +1,5 @@
 #include <artaxerces/parser.hpp>
+#include <artaxerces/dom.hpp>
 #include <array>
 #include <fstream>
 #include <iostream>
@@ -56,7 +57,57 @@ static void snapshot(const Snapshot& s) {
     std::cout << "{\"live_bytes\":" << s.live << ",\"peak_bytes\":" << s.peak << ",\"allocations\":" << s.allocations << ",\"live_blocks\":";
     histogram(s.blocks); std::cout << '}';
 }
+class DomSource final : public ByteSource {
+    std::ifstream& file_;
+    std::size_t chunk_;
+public:
+    DomSource(std::ifstream& file, std::size_t chunk) : file_(file), chunk_(chunk) {}
+    Result<std::size_t> read(std::span<std::byte> out) override {
+        file_.read(reinterpret_cast<char*>(out.data()), static_cast<std::streamsize>(std::min(chunk_, out.size())));
+        if (file_.bad()) throw std::runtime_error("Input read failed");
+        return static_cast<std::size_t>(file_.gcount());
+    }
+};
+static void dom_profile(std::string_view mode, const char* path, std::size_t chunk) {
+    std::ifstream file(path, std::ios::binary);
+    if (!file) throw std::runtime_error("Cannot open input");
+    ProfileResource resource;
+    std::size_t nodes = 0, elements = 0, attributes = 0, child_slots = 0;
+    std::map<std::string, Snapshot> checkpoints;
+    {
+        Options options(mode == "dtd" ? Validation::dtd : Validation::well_formed);
+        options.memory = &resource; options.limits.live_bytes = 512ull * 1024 * 1024;
+        auto document = DomParser(options).parse(std::make_unique<DomSource>(file, chunk));
+        if (!document) throw std::runtime_error(document.error().message);
+        const auto stats = document->memory_stats();
+        if (stats.live_bytes != resource.live_bytes || stats.peak_bytes != resource.peak_bytes || stats.allocations != resource.allocations)
+            throw std::runtime_error("Profiler disagrees with DOM counters");
+        checkpoints.emplace("retained", Snapshot(resource));
+        const auto* root = document->root();
+        for (const auto* node = root; node;) {
+            ++nodes; elements += node->kind() == NodeKind::element; attributes += node->attributes().size(); child_slots += node->children().size();
+            if (node->first_child()) { node = node->first_child(); continue; }
+            while (node != root && !node->next_sibling()) node = node->parent();
+            node = node == root ? nullptr : node->next_sibling();
+        }
+    }
+    if (resource.live_bytes) throw std::runtime_error("DOM retained allocations after destruction");
+    std::cout << "{\"api\":\"dom\",\"nodes\":" << nodes << ",\"elements\":" << elements << ",\"attributes\":" << attributes
+              << ",\"child_slots\":" << child_slots << ",\"node_object_bytes\":" << sizeof(Node)
+              << ",\"attribute_object_bytes\":" << sizeof(Attribute) << ",\"string_object_bytes\":" << sizeof(std::pmr::string)
+              << ",\"vector_object_bytes\":" << sizeof(std::pmr::vector<const Node*>)
+              << ",\"peak_bytes\":" << resource.peak_bytes << ",\"live_after_destruction\":" << resource.live_bytes << ",\"peak_blocks\":";
+    histogram(resource.peak_blocks); std::cout << ",\"checkpoints\":{";
+    std::cout << "\"retained\":"; snapshot(checkpoints.at("retained")); std::cout << "}}\n";
+}
 int main(int argc, char** argv) try {
+    if (argc >= 2 && std::string_view(argv[1]) == "--dom") {
+        if (argc < 4 || argc > 5 || (std::string_view(argv[2]) != "wf" && std::string_view(argv[2]) != "dtd"))
+            throw std::runtime_error("Usage: artaxerces-memory --dom wf|dtd FILE [CHUNK_BYTES]");
+        const auto chunk = argc == 5 ? std::stoull(argv[4]) : 8192;
+        if (!chunk || chunk > 8192) throw std::runtime_error("CHUNK_BYTES must be in 1..8192");
+        dom_profile(argv[2], argv[3], static_cast<std::size_t>(chunk)); return 0;
+    }
     if (argc < 3 || argc > 4 || (std::string_view(argv[1]) != "wf" && std::string_view(argv[1]) != "dtd"))
         throw std::runtime_error("Usage: artaxerces-memory wf|dtd FILE [CHUNK_BYTES]");
     const auto chunk = argc == 4 ? std::stoull(argv[3]) : 8192;

@@ -423,6 +423,22 @@ TEST_CASE("dom.combined_memory_budget") {
     }
 }
 
+TEST_CASE("dom.wide_tree_under_two_mebibyte_budget") {
+    std::string xml = "<r>";
+    for (unsigned i = 0; i < 8192; ++i) xml += "<a/>";
+    xml += "</r>";
+    TrackingMemory memory;
+    {
+        Options options(Validation::well_formed); options.memory = &memory;
+        options.limits.live_bytes = 2 * 1024 * 1024;
+        auto document = DomParser(options).parse(xml);
+        CHECK(document && document->document_element()->children().size() == 8192);
+        CHECK(memory.peak <= options.limits.live_bytes);
+        if (document) CHECK(document->memory_stats().live_bytes == memory.live);
+    }
+    CHECK(memory.live == 0);
+}
+
 TEST_CASE("dom.large_text_single_byte_reads") {
     // Text fragmentation must not produce one DOM node per read or token.
     std::string long_text(100000, 'x');

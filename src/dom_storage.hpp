@@ -2,6 +2,7 @@
 
 #include <artaxerces/dom.hpp>
 #include "budget.hpp"
+#include "dom_atoms.hpp"
 #include <new>
 #include <optional>
 #include <utility>
@@ -11,6 +12,7 @@ struct DomStorage {
     // The resource precedes every object which allocates from it. Destruction is
     // flat, so even documents parsed with a large depth limit need no recursion.
     Budget budget;
+    DomAtoms atoms;
     std::pmr::vector<Node*> nodes;
     std::pmr::vector<Event> declarations;
     std::optional<Event> xml_declaration;
@@ -23,7 +25,7 @@ struct DomStorage {
     std::size_t depth_limit;
 
     explicit DomStorage(const Options& options)
-        : budget(options.memory, options.limits.live_bytes), nodes(&budget), declarations(&budget),
+        : budget(options.memory, options.limits.live_bytes), atoms(&budget), nodes(&budget), declarations(&budget),
           namespaces(options.namespaces), depth_limit(options.limits.element_depth) {
         root = make_node(NodeKind::document);
         current = root;
@@ -50,6 +52,9 @@ struct DomStorage {
         return node;
     }
     void destroy_node(Node* node) noexcept {
+        atoms.release(node->source_);
+        atoms.release(node->mutable_name());
+        if (node->kind_ == NodeKind::element) atoms.release(node->data_.element.uri);
         const auto index = node->ownership_index_;
         nodes[index] = nodes.back();
         nodes[index]->ownership_index_ = index;
@@ -59,19 +64,18 @@ struct DomStorage {
     }
     Node* append(NodeKind kind, const Event& event, Node* parent) {
         auto* node = make_node(kind);
-        node->name_ = event.name;
-        node->local_name_ = event.local_name;
-        node->namespace_uri_ = event.namespace_uri;
-        node->value_ = event.text;
-        node->source_ = event.source;
+        atoms.assign(node->mutable_name(), event.name);
+        if (kind == NodeKind::element) atoms.assign(node->data_.element.uri, event.namespace_uri);
+        else node->mutable_value() = event.text;
+        atoms.assign(node->source_, event.source);
         node->byte_offset_ = event.byte_offset;
         node->line_ = event.line;
         node->column_ = event.column;
         node->ignorable_whitespace_ = event.ignorable_whitespace;
         node->parent_ = parent;
-        node->attributes_.reserve(event.attributes.size());
+        if (kind == NodeKind::element) node->attribute_nodes().reserve(event.attributes.size());
         for (const auto& attribute : event.attributes) {
-            auto& copy = node->attributes_.emplace_back(&budget);
+            auto& copy = node->attribute_nodes().emplace_back(&budget);
             copy.name = attribute.name;
             copy.local_name = attribute.local_name;
             copy.namespace_uri = attribute.namespace_uri;
@@ -79,9 +83,10 @@ struct DomStorage {
             copy.type = attribute.type;
             copy.defaulted = attribute.defaulted;
         }
-        parent->children_.push_back(node);
-        if (parent->children_.size() > 1) {
-            auto* previous = const_cast<Node*>(parent->children_[parent->children_.size() - 2]);
+        auto& children = parent->child_nodes();
+        children.push_back(node);
+        if (children.size() > 1) {
+            auto* previous = const_cast<Node*>(children[children.size() - 2]);
             previous->next_ = node;
             node->previous_ = previous;
         }
@@ -89,7 +94,7 @@ struct DomStorage {
     }
     void accept(const Event& event) {
         switch (event.kind) {
-            case EventKind::start_document: root->source_ = event.source; break;
+            case EventKind::start_document: atoms.assign(root->source_, event.source); break;
             case EventKind::end_document: break;
             case EventKind::start_element:
                 current = append(NodeKind::element, event, current);
@@ -99,7 +104,7 @@ struct DomStorage {
             case EventKind::text:
                 if (auto* last = current->last_child(); last && last->kind() == NodeKind::text) {
                     auto* text = const_cast<Node*>(last);
-                    text->value_ += event.text;
+                    text->mutable_value() += event.text;
                     text->ignorable_whitespace_ = text->ignorable_whitespace_ && event.ignorable_whitespace;
                 } else append(NodeKind::text, event, current);
                 break;

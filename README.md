@@ -6,7 +6,7 @@ The motivation is to explore a modern successor to Apache Xerces: maintainable c
 
 The DOM supports document-owned tree editing and XML serialization. XML 1.1, XSD, and Xerces API compatibility are future work.
 
-Memory efficiency takes priority over marginal throughput gains. Optimizations are assessed against peak allocation, retained storage, and whole-process memory as well as speed. The [grammar-memory investigation](docs/grammar-memory.md) records one such tradeoff.
+Memory efficiency takes priority over marginal throughput gains. Optimizations are assessed against peak allocation, retained storage, and whole-process memory as well as speed. The [grammar-memory investigation](docs/grammar-memory.md) and [DOM storage investigation](docs/dom-memory.md) record these tradeoffs.
 
 ## Build and test
 
