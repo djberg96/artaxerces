@@ -111,7 +111,20 @@ This creates deterministic valid documents and byte mutations and compares accep
 
 One recorded Xerces difference is explicitly adjudicated: it accepts `#IMPLIEDxref` without required whitespace before the next attribute definition in non-validating mode. Artaxerces and libxml2 reject it, consistent with XML production [53]. Other unexplained differences make the runner fail.
 
-The GitHub Actions configuration runs portable builds, focused tests, installed-consumer checks, and W3C push/pull/DOM/round-trip checks on Linux, macOS, and Windows, including Linux and Windows shared-library builds and a Linux sanitizer/fuzz job. Verification artifacts retain conformance, Expat, benchmark-adapter, and CTest reports. These jobs are configured; remote CI execution is separate from the local verification reported here.
+## GitHub Actions
+
+The [GitHub Actions workflow](../.github/workflows/ci.yml) runs on pushes, pull requests, and manual dispatch. The portable matrix runs Debug and Release with static and shared libraries on each platform:
+
+| Runner | Compiler | Configurations |
+|---|---|---:|
+| `ubuntu-24.04` | GCC 14 / libstdc++ | 4 |
+| `macos-15` | Apple Clang / libc++ | 4 |
+| `windows-2022` | Visual Studio 2022 / MSVC | 4 |
+| `ubuntu-24.04` | Clang 20 / libc++ 20 | 1 (Release/static) |
+
+OS-version labels and Linux compiler versions are explicit to avoid silent toolchain migrations; GitHub documents the supported [runner labels and images](https://github.com/actions/runner-images#available-images). Each of the 13 portable configurations builds all targets, runs the named CTest cases (including Expat, benchmark adapters, and the separately installed consumer), and checks W3C push/pull/DOM/round-trip behavior. Windows uses the selected Visual Studio configuration when locating executables. Python 3.12 is configured explicitly for the conformance download/extraction tooling.
+
+Jobs continue independently when another matrix entry fails, and newer runs cancel stale work for the same branch or PR. Each job retains uniquely named JUnit XML, CTest/installed-consumer logs, conformance JSON, Expat results, benchmark-adapter reports, and configure diagnostics for 14 days, including on failure. The separate Linux sanitizer job runs ASan/UBSan tests and both fuzz targets, preserving their logs and crash artifacts. These jobs are configured; remote CI execution is separate from the local verification reported here.
 
 ## External-resource fuzzing and longer campaigns
 
@@ -124,7 +137,7 @@ printf '<a>external text</a>' > build-fuzz/external-corpus/entity
 build-fuzz/artaxerces-fuzz-external -max_total_time=300 -max_len=4096 build-fuzz/external-corpus
 ```
 
-The manual GitHub Actions workflow accepts `fuzz_seconds` from 60 to 3,600 per target. Ordinary push/PR runs retain 60-second smoke sessions. The Linux sanitizer job uses Clang's default libstdc++ to match the distribution's prebuilt libFuzzer runtime; the separate portable Clang job still tests libc++.
+The manual GitHub Actions workflow accepts `fuzz_seconds` from 60 to 3,600 per target and defaults to 300 seconds. Ordinary push/PR runs use 60-second smoke sessions. The Linux sanitizer job uses Clang 20 with libstdc++ and its matching libFuzzer runtime; the separate portable Clang job tests libc++ 20. Clang 19+ exposes the concepts feature macro needed for libstdc++'s `std::expected`, as documented in the [LLVM release notes](https://releases.llvm.org/19.1.0/tools/clang/docs/ReleaseNotes.html). The two fuzz targets run as separate steps so a failure in one does not skip the other. The sanitizer job's timeout allows the maximum manual duration for both targets.
 
 The initial commit's CI run passed Linux/GCC, Linux/Clang/libc++, and macOS. Its Linux fuzz link failed because the prebuilt runtime required libstdc++, and the Windows test process terminated. Inspection found an unhandled constructor-allocation path in its failure-injection test. The failure sweep now handles allocation exceptions during construction, which standard-library container implementations can legitimately perform. An explicit constructor-failure regression covers that contract locally. Updated remote results require running the changed workflow after publication.
 

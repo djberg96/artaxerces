@@ -20,6 +20,8 @@ ctest --preset debug
 
 CTest reports individual named cases. Use `ctest --preset debug -N` to list them, `ctest --preset debug -L dom` to run the DOM cases, `ctest --preset debug -L mutation` to run editing cases, `ctest --preset debug -L serializer` to run serializer cases, or `ctest --preset debug -R '^dom\.ownership_and_moves$'` to run one case. The W3C conformance suite and fuzz campaigns are separate checks described below.
 
+[GitHub Actions](.github/workflows/ci.yml) runs Debug/Release and static/shared builds on macOS, Linux, and Windows, plus Linux Clang/libc++ and sanitizer/fuzz jobs. It runs on pushes, pull requests, and manual dispatch; failure reports are available as workflow artifacts. See [CI coverage](docs/testing.md#github-actions) for the matrix and verification details.
+
 Use `ctest --preset debug -L roundtrip` for the dedicated parse–serialize–parse suite. It exercises seeded documents, edited trees, serialization-option combinations, chunked input/output, and repeated generations. When Python is available, it also uses Expat to independently compare the original or expected XML with emitted XML, including comments, processing instructions, namespaces, and defaulted attributes.
 
 Without Ninja, use `cmake -S . -B build` and your platform's default generator. For a release build, use the `release` preset. Optional competitor development packages enable the benchmark adapters; they are never linked into the parser library. On Homebrew, pass `-DCMAKE_PREFIX_PATH="/opt/homebrew/opt/libxml2;/opt/homebrew/opt/xerces-c"` when configuring to select those installations.

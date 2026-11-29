@@ -1,4 +1,5 @@
 name: correctness
+
 on:
   push:
   pull_request:
@@ -8,93 +9,187 @@ on:
         description: Seconds per fuzz target (60-3600)
         default: '300'
         type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   portable:
+    name: ${{ matrix.toolchain.id }} / ${{ matrix.build_type }} / shared=${{ matrix.shared }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
+        toolchain:
+          - id: linux-gcc14
+            os: ubuntu-24.04
+            cxx: g++-14
+            flags: ''
+          - id: macos-appleclang
+            os: macos-15
+            cxx: clang++
+            flags: ''
+          - id: windows-msvc
+            os: windows-2022
+            cxx: ''
+            flags: ''
+        build_type: [Debug, Release]
+        shared: ['OFF', 'ON']
         include:
-          - os: ubuntu-latest
-            compiler: gcc
-          - os: ubuntu-latest
-            compiler: clang
-          - os: macos-latest
-            compiler: appleclang
-          - os: windows-latest
-            compiler: msvc
-          - os: ubuntu-latest
-            compiler: gcc
-            shared: 'ON'
-          - os: windows-latest
-            compiler: msvc
-            shared: 'ON'
-    runs-on: ${{ matrix.os }}
+          - toolchain:
+              id: linux-clang20-libcxx
+              os: ubuntu-24.04
+              cxx: clang++-20
+              flags: -stdlib=libc++
+            build_type: Release
+            shared: 'OFF'
+    runs-on: ${{ matrix.toolchain.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      BUILD_TYPE: ${{ matrix.build_type }}
+      SHARED: ${{ matrix.shared }}
+      CXX: ${{ matrix.toolchain.cxx }}
+      CXX_FLAGS: ${{ matrix.toolchain.flags }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        id: python
         with:
           python-version: '3.12'
-      - name: Configure GCC
-        if: matrix.compiler == 'gcc'
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DARTAXERCES_BENCHMARKS=ON -DBUILD_SHARED_LIBS=${{ matrix.shared || 'OFF' }}
-      - name: Configure Clang
-        if: matrix.compiler == 'clang'
+      - name: Install Linux toolchain
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang libc++-dev libc++abi-dev
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DARTAXERCES_BENCHMARKS=ON
-      - name: Configure Apple Clang or MSVC
-        if: matrix.compiler == 'appleclang' || matrix.compiler == 'msvc'
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DARTAXERCES_BENCHMARKS=ON -DBUILD_SHARED_LIBS=${{ matrix.shared || 'OFF' }}
-      - run: cmake --build build --config Release --parallel
-      - run: ctest --test-dir build -C Release --output-on-failure
-      - name: W3C push, single-byte pull, DOM, and serialization
-        shell: bash
+          if [ "$CXX" = 'g++-14' ]; then
+            sudo apt-get install -y --no-install-recommends g++-14
+          else
+            sudo apt-get install -y --no-install-recommends clang-20 libc++-20-dev libc++abi-20-dev
+          fi
+      - name: Configure
+        env:
+          PYTHON_EXECUTABLE: ${{ steps.python.outputs.python-path }}
         run: |
-          checker=build/artaxerces-check
-          if [ -f build/Release/artaxerces-check.exe ]; then checker=build/Release/artaxerces-check.exe; fi
-          python tools/conformance.py --fetch --binary "$checker"
-          python tools/conformance.py --binary "$checker" --pull --chunk 1 --output build/conformance-pull.json
-          python tools/conformance.py --binary "$checker" --dom --chunk 1 --output build/conformance-dom.json
-          python tools/conformance.py --binary "$checker" --roundtrip --chunk 1 --output build/conformance-roundtrip.json
-      - uses: actions/upload-artifact@v4
+          args=(-S . -B build -DBUILD_TESTING=ON -DARTAXERCES_BENCHMARKS=ON
+                "-DCMAKE_BUILD_TYPE=$BUILD_TYPE" "-DBUILD_SHARED_LIBS=$SHARED"
+                "-DPython3_EXECUTABLE=$PYTHON_EXECUTABLE")
+          if [ "$RUNNER_OS" = 'Windows' ]; then
+            args+=(-G 'Visual Studio 17 2022' -A x64)
+          else
+            args+=(-G Ninja "-DCMAKE_CXX_COMPILER=$CXX" "-DCMAKE_CXX_FLAGS=$CXX_FLAGS")
+          fi
+          cmake --version
+          python --version
+          cmake "${args[@]}"
+      - name: Build
+        id: build
+        run: cmake --build build --config "$BUILD_TYPE" --parallel 2
+      - name: CTest, Expat, benchmark adapters, and installed consumer
+        working-directory: build
+        run: ctest -C "$BUILD_TYPE" --output-on-failure --no-tests=error --output-junit ctest.xml
+      - name: W3C push, single-byte pull, DOM, and serialization
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          checker='build/artaxerces-check'
+          if [ "$RUNNER_OS" = 'Windows' ]; then checker="build/$BUILD_TYPE/artaxerces-check.exe"; fi
+          python tools/conformance.py --fetch --binary "$checker" --output build/conformance-push.json
+          status=0
+          for mode in pull dom roundtrip; do
+            python tools/conformance.py --binary "$checker" "--$mode" --chunk 1 --output "build/conformance-$mode.json" || status=1
+          done
+          exit "$status"
+      - name: Preserve verification reports
         if: always()
+        uses: actions/upload-artifact@v7
         with:
-          name: verification-${{ matrix.os }}-${{ matrix.compiler }}-${{ matrix.shared || 'OFF' }}
+          name: verification-${{ matrix.toolchain.id }}-${{ matrix.build_type }}-shared-${{ matrix.shared }}
+          retention-days: 14
           path: |
+            build/ctest.xml
             build/conformance*.json
             build/roundtrip-expat.json
+            build/benchmark-test.json
             build/dom-benchmark-test.json
             build/Testing/Temporary/LastTest.log
+            build/installed-test/consumer/Testing/Temporary/LastTest.log
+            build/CMakeFiles/CMakeConfigureLog.yaml
+
   sanitizers:
-    runs-on: ubuntu-latest
+    name: Linux / ASan + UBSan + libFuzzer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
     env:
       FUZZ_SECONDS: ${{ inputs.fuzz_seconds || '60' }}
     steps:
-      - uses: actions/checkout@v4
-      - run: |
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        id: python
+        with:
+          python-version: '3.12'
+      - name: Validate fuzz duration
+        run: |
+          case "$FUZZ_SECONDS" in ''|*[!0-9]*) echo 'Invalid fuzz duration'; exit 2;; esac
+          if [ "${#FUZZ_SECONDS}" -gt 4 ] || [ "$FUZZ_SECONDS" -lt 60 ] || [ "$FUZZ_SECONDS" -gt 3600 ]; then echo 'Use 60-3600 seconds'; exit 2; fi
+      - name: Install Clang and libstdc++
+        run: |
           sudo apt-get update
-          sudo apt-get install -y clang
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=clang++ -DARTAXERCES_SANITIZERS=ON -DARTAXERCES_FUZZ=ON -DARTAXERCES_BENCHMARKS=OFF
-          cmake --build build --parallel
-          ctest --test-dir build --output-on-failure
+          sudo apt-get install -y --no-install-recommends clang-20 libclang-rt-20-dev g++-14
+      - name: Configure sanitizers and fuzzers
+        env:
+          PYTHON_EXECUTABLE: ${{ steps.python.outputs.python-path }}
+        # libstdc++ matches Ubuntu's prebuilt libFuzzer runtime. Clang 19+
+        # also exposes the concepts feature macro required by std::expected.
+        run: >-
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DCMAKE_CXX_COMPILER=clang++-20 -DBUILD_TESTING=ON
+          -DARTAXERCES_SANITIZERS=ON -DARTAXERCES_FUZZ=ON -DARTAXERCES_BENCHMARKS=OFF
+          "-DPython3_EXECUTABLE=$PYTHON_EXECUTABLE"
+      - name: Build
+        id: build
+        run: cmake --build build --parallel 2
+      - name: CTest and installed consumer under sanitizers
+        working-directory: build
+        run: ctest --output-on-failure --no-tests=error --output-junit ctest.xml
+      - name: Seed fuzz corpora
+        id: seed
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
           mkdir -p build/corpus build/external-corpus
           printf '<r a="v">text</r>' > build/corpus/seed
-          build/artaxerces-fuzz -runs=1 tests/regressions/utf16-error-order.xml
+          printf '<r xmlns:p="urn:p"><p:a/><p:a/></r>' > build/corpus/namespaces
           printf '<!ELEMENT r ANY><!ENTITY g "text">' > build/external-corpus/dtd
           printf '<a>external text</a>' > build/external-corpus/entity
-          duration="$FUZZ_SECONDS"
-          case "$duration" in ''|*[!0-9]*) echo 'Invalid fuzz duration'; exit 2;; esac
-          if [ "$duration" -lt 60 ] || [ "$duration" -gt 3600 ]; then echo 'Use 60-3600 seconds'; exit 2; fi
-          build/artaxerces-fuzz -max_total_time="$duration" -max_len=4096 build/corpus
-          build/artaxerces-fuzz-external -max_total_time="$duration" -max_len=4096 build/external-corpus
-      - uses: actions/upload-artifact@v4
+      - name: Fuzz parser and DOM edits
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        run: build/artaxerces-fuzz "-max_total_time=$FUZZ_SECONDS" -max_len=4096 -artifact_prefix=build/ build/corpus 2>&1 | tee build/fuzz-parser.log
+      - name: Fuzz external resources and DOM edits
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        run: build/artaxerces-fuzz-external "-max_total_time=$FUZZ_SECONDS" -max_len=4096 -artifact_prefix=build/ build/external-corpus 2>&1 | tee build/fuzz-external.log
+      - name: Preserve sanitizer and fuzz results
         if: always()
+        uses: actions/upload-artifact@v7
         with:
           name: sanitizer-regressions
+          retention-days: 14
           path: |
+            build/ctest.xml
             build/Testing/Temporary/LastTest.log
+            build/installed-test/consumer/Testing/Temporary/LastTest.log
             build/roundtrip-expat.json
-            crash-*
-            timeout-*
-            oom-*
+            build/fuzz-*.log
+            build/crash-*
+            build/timeout-*
+            build/oom-*
+            build/CMakeFiles/CMakeConfigureLog.yaml
