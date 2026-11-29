@@ -1,0 +1,7750 @@
+{
+  "seed": 1701,
+  "versions": {
+    "artaxerces": "0.1.0",
+    "libxml2": "2.15.4",
+    "xerces": "3.3.0"
+  },
+  "cases": 200,
+  "comparisons": 400,
+  "mismatches": 1,
+  "adjudicated": 1,
+  "unexplained": 0,
+  "results": [
+    {
+      "case": 0,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 11685301846627898547,
+          "elements": 3,
+          "text_bytes": 3
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 11685301846627898547,
+          "elements": 3,
+          "text_bytes": 3
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 11685301846627898547,
+          "elements": 3,
+          "text_bytes": 3
+        }
+      }
+    },
+    {
+      "case": 0,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 11685301846627898547,
+          "elements": 3,
+          "text_bytes": 3
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 11685301846627898547,
+          "elements": 3,
+          "text_bytes": 3
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 11685301846627898547,
+          "elements": 3,
+          "text_bytes": 3
+        }
+      }
+    },
+    {
+      "case": 1,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 13499343859101996320,
+          "elements": 1,
+          "text_bytes": 27
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 13499343859101996320,
+          "elements": 1,
+          "text_bytes": 27
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 13499343859101996320,
+          "elements": 1,
+          "text_bytes": 27
+        }
+      }
+    },
+    {
+      "case": 1,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 13499343859101996320,
+          "elements": 1,
+          "text_bytes": 27
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 13499343859101996320,
+          "elements": 1,
+          "text_bytes": 27
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 13499343859101996320,
+          "elements": 1,
+          "text_bytes": 27
+        }
+      }
+    },
+    {
+      "case": 2,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 14500163412797618957,
+          "elements": 2,
+          "text_bytes": 0
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 14500163412797618957,
+          "elements": 2,
+          "text_bytes": 0
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 14500163412797618957,
+          "elements": 2,
+          "text_bytes": 0
+        }
+      }
+    },
+    {
+      "case": 2,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 14500163412797618957,
+          "elements": 2,
+          "text_bytes": 0
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 14500163412797618957,
+          "elements": 2,
+          "text_bytes": 0
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 14500163412797618957,
+          "elements": 2,
+          "text_bytes": 0
+        }
+      }
+    },
+    {
+      "case": 3,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 10235945633484751602,
+          "elements": 3,
+          "text_bytes": 0
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 10235945633484751602,
+          "elements": 3,
+          "text_bytes": 0
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 10235945633484751602,
+          "elements": 3,
+          "text_bytes": 0
+        }
+      }
+    },
+    {
+      "case": 3,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 10235945633484751602,
+          "elements": 3,
+          "text_bytes": 0
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 10235945633484751602,
+          "elements": 3,
+          "text_bytes": 0
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 10235945633484751602,
+          "elements": 3,
+          "text_bytes": 0
+        }
+      }
+    },
+    {
+      "case": 4,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 4,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 5,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 5,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 6,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 6,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 7,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 7,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 8,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 8,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 9,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 9,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 10,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 10,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 11,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 continuation"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 11,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 continuation"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 12,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 12,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 13,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 13,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 14,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 14,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 15,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 15,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 16,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 16,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 17,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 continuation"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 17,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 continuation"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 18,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 18,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 19,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Text outside the document element"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 19,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Text outside the document element"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 20,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 20,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 21,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 21,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 22,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 22,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 23,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 23,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 24,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 24,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 25,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 25,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 26,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 26,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 27,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 27,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 28,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 28,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 29,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 29,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 30,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 30,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 31,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 31,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 32,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 32,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 33,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 33,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Element type is undeclared"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 34,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 34,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 35,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 35,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 36,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 36,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 37,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 37,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 38,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 11685301846627898547,
+          "elements": 3,
+          "text_bytes": 3
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 11685301846627898547,
+          "elements": 3,
+          "text_bytes": 3
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 11685301846627898547,
+          "elements": 3,
+          "text_bytes": 3
+        }
+      }
+    },
+    {
+      "case": 38,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Element type is undeclared"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 39,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 39,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 40,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 40,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 41,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Text outside the document element"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 41,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Text outside the document element"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 42,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 42,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 43,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 43,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 44,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Undeclared general entity"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 44,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Undeclared general entity"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 45,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 lead byte"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 45,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 lead byte"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 46,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 46,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 47,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 47,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 48,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 48,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 49,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 9299092043767866841,
+          "elements": 1,
+          "text_bytes": 28
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 9299092043767866841,
+          "elements": 1,
+          "text_bytes": 28
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 9299092043767866841,
+          "elements": 1,
+          "text_bytes": 28
+        }
+      }
+    },
+    {
+      "case": 49,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 9299092043767866841,
+          "elements": 1,
+          "text_bytes": 28
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 9299092043767866841,
+          "elements": 1,
+          "text_bytes": 28
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 9299092043767866841,
+          "elements": 1,
+          "text_bytes": 28
+        }
+      }
+    },
+    {
+      "case": 50,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 50,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 51,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 lead byte"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 51,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 lead byte"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 52,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 13442685664150834486,
+          "elements": 3,
+          "text_bytes": 0
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 13442685664150834486,
+          "elements": 3,
+          "text_bytes": 0
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 13442685664150834486,
+          "elements": 3,
+          "text_bytes": 0
+        }
+      }
+    },
+    {
+      "case": 52,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unresolved IDREF"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 53,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 53,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Element type is undeclared"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 54,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 54,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 55,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 55,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 56,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 56,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 57,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 57,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 58,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 15071152767615299664,
+          "elements": 3,
+          "text_bytes": 0
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 15071152767615299664,
+          "elements": 3,
+          "text_bytes": 0
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 15071152767615299664,
+          "elements": 3,
+          "text_bytes": 0
+        }
+      }
+    },
+    {
+      "case": 58,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid tokenized attribute value"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 59,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Character is outside XML Char"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 59,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Character is outside XML Char"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 60,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 continuation"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 60,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 continuation"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 61,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 61,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 62,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 62,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 63,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 63,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 64,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 64,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 65,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 65,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 66,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Character is outside XML Char"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 66,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Character is outside XML Char"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 67,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 67,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 68,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 68,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 69,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 69,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 70,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 70,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 71,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 71,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 72,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 72,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 73,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 73,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 74,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 74,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 75,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 75,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 76,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 76,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 77,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 lead byte"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 77,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 lead byte"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 78,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 lead byte"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 78,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 lead byte"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 79,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 79,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 80,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 80,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 81,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Missing whitespace before attribute"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 81,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Missing whitespace before attribute"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 82,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 82,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 83,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 83,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 84,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 84,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 85,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 85,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 86,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 86,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 87,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 87,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 88,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 88,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 89,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 89,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 90,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 90,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 91,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 91,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 92,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 92,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 93,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 93,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 94,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 94,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 95,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Character is outside XML Char"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 95,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Character is outside XML Char"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 96,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 96,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 97,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Character is outside XML Char"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 97,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Character is outside XML Char"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 98,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 98,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 99,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 99,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 100,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 100,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 101,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 lead byte"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 101,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 lead byte"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 102,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 102,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 103,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 103,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 104,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown attribute type"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 104,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown attribute type"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 105,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 105,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 106,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Undeclared entity in attribute"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 106,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Undeclared entity in attribute"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 107,
+      "mode": "wf",
+      "match": false,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Missing whitespace in ATTLIST"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 10235945633484751602,
+          "elements": 3,
+          "text_bytes": 0
+        }
+      },
+      "adjudication": "Reject: missing whitespace before AttDef, XML 1.0 production [53] https://www.w3.org/TR/xml/#NT-AttDef"
+    },
+    {
+      "case": 107,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Missing whitespace in ATTLIST"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 108,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 108,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 109,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 11378628519884504863,
+          "elements": 1,
+          "text_bytes": 28
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 11378628519884504863,
+          "elements": 1,
+          "text_bytes": 28
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 11378628519884504863,
+          "elements": 1,
+          "text_bytes": 28
+        }
+      }
+    },
+    {
+      "case": 109,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 11378628519884504863,
+          "elements": 1,
+          "text_bytes": 28
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 11378628519884504863,
+          "elements": 1,
+          "text_bytes": 28
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 11378628519884504863,
+          "elements": 1,
+          "text_bytes": 28
+        }
+      }
+    },
+    {
+      "case": 110,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 110,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 111,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 111,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 112,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 112,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 113,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 113,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 114,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 114,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 115,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 15900523865936891030,
+          "elements": 3,
+          "text_bytes": 0
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 15900523865936891030,
+          "elements": 3,
+          "text_bytes": 0
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 15900523865936891030,
+          "elements": 3,
+          "text_bytes": 0
+        }
+      }
+    },
+    {
+      "case": 115,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Attribute is undeclared"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 116,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Text outside the document element"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 116,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Text outside the document element"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 117,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 117,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 118,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 118,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 119,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 119,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 120,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 120,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 121,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 121,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 122,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 122,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 123,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 123,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 124,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 124,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 125,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 125,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 126,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Text outside the document element"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 126,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Text outside the document element"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 127,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 127,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 128,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 683818430754689502,
+          "elements": 3,
+          "text_bytes": 0
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 683818430754689502,
+          "elements": 3,
+          "text_bytes": 0
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 683818430754689502,
+          "elements": 3,
+          "text_bytes": 0
+        }
+      }
+    },
+    {
+      "case": 128,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid tokenized attribute value"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 129,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Text outside the document element"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 129,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Text outside the document element"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 130,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 130,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 131,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 131,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 132,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 3150175636555381535,
+          "elements": 1,
+          "text_bytes": 28
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 3150175636555381535,
+          "elements": 1,
+          "text_bytes": 28
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 3150175636555381535,
+          "elements": 1,
+          "text_bytes": 28
+        }
+      }
+    },
+    {
+      "case": 132,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 3150175636555381535,
+          "elements": 1,
+          "text_bytes": 28
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 3150175636555381535,
+          "elements": 1,
+          "text_bytes": 28
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 3150175636555381535,
+          "elements": 1,
+          "text_bytes": 28
+        }
+      }
+    },
+    {
+      "case": 133,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Missing whitespace before attribute"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 133,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Element type is undeclared"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 134,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 134,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 135,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Undeclared general entity"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 135,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Undeclared general entity"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 136,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 136,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 137,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 137,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 138,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 138,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 139,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 139,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 140,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 140,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 141,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 141,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 142,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 142,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 143,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 13499343859101996320,
+          "elements": 1,
+          "text_bytes": 27
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 13499343859101996320,
+          "elements": 1,
+          "text_bytes": 27
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 13499343859101996320,
+          "elements": 1,
+          "text_bytes": 27
+        }
+      }
+    },
+    {
+      "case": 143,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 13499343859101996320,
+          "elements": 1,
+          "text_bytes": 27
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 13499343859101996320,
+          "elements": 1,
+          "text_bytes": 27
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 13499343859101996320,
+          "elements": 1,
+          "text_bytes": 27
+        }
+      }
+    },
+    {
+      "case": 144,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 144,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 145,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 145,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 146,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 146,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 147,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Undeclared general entity"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 147,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Undeclared general entity"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 148,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Character is outside XML Char"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 148,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Character is outside XML Char"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 149,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown attribute type"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 149,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown attribute type"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 150,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 150,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 151,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 151,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 152,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Missing whitespace before attribute"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 152,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Missing whitespace before attribute"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 153,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 153,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 154,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 154,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 155,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 155,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 156,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 156,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 157,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 157,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 158,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 158,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 159,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 159,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 160,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 160,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 161,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 161,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 162,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 162,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 163,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 163,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 164,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 164,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 165,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 165,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 166,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown attribute type"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 166,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown attribute type"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 167,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 167,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 168,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 168,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 169,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": true,
+          "digest": 3157088226618230666,
+          "elements": 3,
+          "text_bytes": 0
+        },
+        "libxml2": {
+          "ok": true,
+          "digest": 3157088226618230666,
+          "elements": 3,
+          "text_bytes": 0
+        },
+        "xerces": {
+          "ok": true,
+          "digest": 3157088226618230666,
+          "elements": 3,
+          "text_bytes": 0
+        }
+      }
+    },
+    {
+      "case": 169,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Attribute is undeclared"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 170,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 170,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 171,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 171,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 172,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 172,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 173,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 lead byte"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 173,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 lead byte"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 174,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated attribute reference"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 174,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unterminated attribute reference"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 175,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Character is outside XML Char"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 175,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Character is outside XML Char"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 176,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 176,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 177,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 177,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 178,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 178,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 179,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 179,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 180,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 180,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 181,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 lead byte"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 181,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid UTF-8 lead byte"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 182,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 182,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 183,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown attribute type"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 183,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown attribute type"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 184,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 184,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Invalid XML name"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 185,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 185,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 186,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 186,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 187,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 187,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 188,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 188,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Expected quoted literal"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 189,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Mismatched end tag"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 189,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Mismatched end tag"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 190,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 190,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 191,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 191,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 192,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Missing whitespace before attribute"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 192,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Missing whitespace before attribute"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 193,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 193,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Required XML whitespace missing"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 194,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Entity replacement is not well balanced"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 194,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Entity replacement is not well balanced"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 195,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 195,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown markup declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 196,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 196,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unknown DTD declaration"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 197,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 197,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 198,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 198,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Unexpected XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 199,
+      "mode": "wf",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    },
+    {
+      "case": 199,
+      "mode": "dtd",
+      "match": true,
+      "observations": {
+        "artaxerces": {
+          "ok": false,
+          "diagnostic": "Truncated XML token"
+        },
+        "libxml2": {
+          "ok": false,
+          "diagnostic": "libxml2 rejected input"
+        },
+        "xerces": {
+          "ok": false,
+          "diagnostic": "Xerces rejected input"
+        }
+      }
+    }
+  ]
+}

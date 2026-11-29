@@ -1,0 +1,65 @@
+name: correctness
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  portable:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            compiler: gcc
+          - os: ubuntu-latest
+            compiler: clang
+          - os: macos-latest
+            compiler: appleclang
+          - os: windows-latest
+            compiler: msvc
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Configure GCC
+        if: matrix.compiler == 'gcc'
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DARTAXERCES_BENCHMARKS=OFF
+      - name: Configure Clang
+        if: matrix.compiler == 'clang'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libc++-dev libc++abi-dev
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DARTAXERCES_BENCHMARKS=OFF
+      - name: Configure Apple Clang or MSVC
+        if: matrix.compiler == 'appleclang' || matrix.compiler == 'msvc'
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DARTAXERCES_BENCHMARKS=OFF
+      - run: cmake --build build --config Release --parallel
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - name: W3C push and single-byte pull
+        shell: bash
+        run: |
+          checker=build/artaxerces-check
+          if [ -f build/Release/artaxerces-check.exe ]; then checker=build/Release/artaxerces-check.exe; fi
+          python tools/conformance.py --fetch --binary "$checker"
+          python tools/conformance.py --binary "$checker" --pull --chunk 1 --output build/conformance-pull.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conformance-${{ matrix.os }}-${{ matrix.compiler }}
+          path: build/conformance*.json
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libc++-dev libc++abi-dev libxml2-dev libxerces-c-dev
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DARTAXERCES_SANITIZERS=ON -DARTAXERCES_FUZZ=ON -DARTAXERCES_BENCHMARKS=OFF
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
+          mkdir -p build/corpus
+          printf '<r a="v">text</r>' > build/corpus/seed
+          build/artaxerces-fuzz -runs=1 tests/regressions/utf16-error-order.xml
+          build/artaxerces-fuzz -max_total_time=60 -max_len=4096 build/corpus

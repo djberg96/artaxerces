@@ -1,0 +1,76 @@
+{
+  "recorded_date": "2026-11-28",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+  "source_sha256": {
+    "src/parser.cpp": "bfb4a51c44256a54da35a825d6a87feed36bb6203f4a26b93abf03f4e2eea8dc",
+    "include/artaxerces/parser.hpp": "1d7dc8e022e3c52bf8d09d61cb2397a901a2d5b7519aa664171899495b108df5",
+    "benchmarks/worker.cpp": "0f8e688f99f09b04e1652ef9b7eb2ffc40c08ca2420459bd04b15248e1bfe700",
+    "tests/parser_tests.cpp": "38e823b6299e625cbf501aada9ec21feab5b271ba801e35fc6ed659c42f4db83",
+    "fuzz/parser_fuzz.cpp": "35d0c160bb9bf35dbef27a4c8e18ea9d40a22029bc00a808760171f378a4e99c",
+    "tests/regressions/utf16-error-order.xml": "130a75699c65b12b7c3c6b3cdb79d23c7763513ea6fd051038ff53bd033d4a5c",
+    "CMakeLists.txt": "92385f4205d531b29bb9448dc18aacda55e765f32b48fb6bcf7a1a2e97de2ba2"
+  },
+  "focused_tests": {
+    "release": "passed",
+    "address_and_undefined_sanitizers": "passed"
+  },
+  "w3c": {
+    "push": {
+      "pass": 3896,
+      "fail": 0,
+      "excluded": 17,
+      "informational": 38,
+      "output_checks": 711
+    },
+    "single_byte_pull": {
+      "pass": 3896,
+      "fail": 0,
+      "excluded": 17,
+      "informational": 38,
+      "output_checks": 711
+    },
+    "sanitizers": {
+      "pass": 3896,
+      "fail": 0,
+      "excluded": 17,
+      "informational": 38,
+      "output_checks": 711
+    },
+    "profile_exclusions": {
+      "Test targets an earlier specification edition": 310,
+      "XML/Namespaces 1.1 is outside the release profile": 274
+    }
+  },
+  "differential": {
+    "seed": 1701,
+    "versions": {
+      "artaxerces": "0.1.0",
+      "libxml2": "2.15.4",
+      "xerces": "3.3.0"
+    },
+    "cases": 200,
+    "comparisons": 400,
+    "mismatches": 1,
+    "adjudicated": 1,
+    "unexplained": 0
+  },
+  "fuzz": {
+    "engine": "libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer",
+    "compiler": "Homebrew Clang 23.1.5",
+    "runs": 289338,
+    "seconds": 61,
+    "findings": 0,
+    "max_input_bytes": 4096,
+    "harness_regression": "Malformed UTF-16 may expose different first errors; both APIs reject"
+  },
+  "benchmark": {
+    "configurations": 192,
+    "samples_per_configuration": 3,
+    "warmups": 1,
+    "matching_digests": true
+  },
+  "streaming_memory_plateau": true,
+  "install_and_separate_cmake_consumer": "passed",
+  "remote_ci": "configured; not executed locally"
+}
