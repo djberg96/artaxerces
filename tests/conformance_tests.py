@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from conformance import checker_result, manifest_test_path
+from conformance import checker_result, expected_ok, manifest_test_path
 
 
 class ConformanceTests(unittest.TestCase):
@@ -34,6 +34,13 @@ class ConformanceTests(unittest.TestCase):
                 self.assertEqual(actual['exit_code'], 2)
                 self.assertTrue(actual['message'])
                 self.assertIn('\\xff', actual['message'])
+
+    def test_version_1_7_must_be_rejected(self):
+        case = dict(ID='x-rmt-008b', TYPE='valid')
+        self.assertFalse(expected_ok(case, 'well_formed'))
+        self.assertFalse(expected_ok(case, 'dtd'))
+        self.assertTrue(expected_ok(dict(ID='other', TYPE='valid'), 'well_formed'))
+        self.assertFalse(expected_ok(dict(ID='other', TYPE='not-wf'), 'dtd'))
 
     def test_manifest_path_correction(self):
         for path_type, location in [(PurePosixPath, '/suite/xmlconf'), (PureWindowsPath, r'D:\suite\xmlconf')]:

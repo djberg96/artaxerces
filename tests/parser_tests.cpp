@@ -144,7 +144,7 @@ TEST_CASE("parser.rejects.overlong_utf8") {
 }
 
 TEST_CASE("parser.rejects.xml_1_1") {
-    for (const char* version : {"1.1", "1.2", "1.9", "1.00", "1.10", "2.0"}) {
+    for (const char* version : {"1.1", "1.2", "1.7", "1.9", "1.00", "1.10", "2.0"}) {
         const auto rejected = parse("<?xml version='" + std::string(version) + "'?><r/>");
         CHECK(!rejected.ok && rejected.code == ErrorCode::syntax);
     }
