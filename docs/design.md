@@ -1,6 +1,6 @@
 # API and implementation
 
-The public API lives in `include/artaxerces/parser.hpp`, `dom.hpp`, and `serializer.hpp`. `Options` requires a `Validation` choice. Namespace processing is enabled by default; disable it for applications processing XML names without namespace interpretation. Inputs and callback/event strings use UTF-8, with input bytes also supporting UTF-16 and explicit UTF-16LE/BE declarations. XML 1.1 and other character encodings are rejected. XML 1.0's rules allow future `1.x` declarations to be processed as 1.0; explicit `1.1` is outside this release.
+The public API lives in `include/artaxerces/parser.hpp`, `dom.hpp`, and `serializer.hpp`. `Options` requires a `Validation` choice. Namespace processing is enabled by default; disable it for applications processing XML names without namespace interpretation. Inputs and callback/event strings use UTF-8, with input bytes also supporting UTF-16 and explicit UTF-16LE/BE declarations. An XML or text declaration that includes a version must say exactly `1.0`; `1.1` and every other version are rejected. A document with no XML declaration is XML 1.0. Encodings other than UTF-8 and UTF-16 are rejected.
 
 ## Reading events
 

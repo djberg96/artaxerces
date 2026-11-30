@@ -453,7 +453,7 @@ static void xml_declaration(SV body, Decoder::Encoding encoding, bool external, 
     while (!c.done()) {
         auto key = c.name(); c.ws(); c.need("="); c.ws(); auto value = c.literal();
         if (key == "version" && order == 0) {
-            if (!value.starts_with("1.") || value.size() < 3 || !std::all_of(value.begin() + 2, value.end(), [](char ch) { return ch >= '0' && ch <= '9'; }) || value == "1.1") fail(ErrorCode::syntax, "Unsupported XML version");
+            if (value != "1.0") fail(ErrorCode::syntax, "Unsupported XML version");
             version = true; order = 1;
         } else if (key == "encoding" && order < 2) {
             if (!external && !version) fail(ErrorCode::syntax, "version must precede encoding");

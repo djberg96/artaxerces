@@ -20,6 +20,7 @@ static void record(std::string& out, const Event& e) {
     for (const auto& a : e.attributes) out += ' ' + std::string(a.name) + '=' + std::string(a.value) + (a.defaulted ? "*" : "");
     out += ']';
 }
+static Parsed parse_external(std::string_view document, std::string dtd, bool valid);
 static Parsed parse(std::string_view xml, bool valid = false, std::size_t chunk = 8192, bool pull = false) {
     Options options(valid ? Validation::dtd : Validation::well_formed); Parsed p{true, ErrorCode::syntax, {}, {}};
     if (pull) {
@@ -143,7 +144,16 @@ TEST_CASE("parser.rejects.overlong_utf8") {
 }
 
 TEST_CASE("parser.rejects.xml_1_1") {
-    CHECK(!parse("<?xml version='1.1'?><r/>").ok);
+    for (const char* version : {"1.1", "1.2", "1.9", "1.00", "1.10", "2.0"}) {
+        const auto rejected = parse("<?xml version='" + std::string(version) + "'?><r/>");
+        CHECK(!rejected.ok && rejected.code == ErrorCode::syntax);
+    }
+    CHECK(parse("<?xml version='1.0'?><r/>").ok);
+    CHECK(parse("<r/>").ok);
+    const std::string_view document = "<!DOCTYPE r SYSTEM 'e.dtd'><r/>";
+    CHECK(!parse_external(document, "<?xml version='1.1' encoding='UTF-8'?><!ELEMENT r EMPTY>\n", false).ok);
+    CHECK(parse_external(document, "<?xml version='1.0' encoding='UTF-8'?><!ELEMENT r EMPTY>\n", false).ok);
+    CHECK(parse_external(document, "<?xml encoding='UTF-8'?><!ELEMENT r EMPTY>\n", false).ok);
 }
 
 TEST_CASE("parser.rejects.unterminated_cdata") {

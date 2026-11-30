@@ -1,6 +1,6 @@
 # Stabilization pass
 
-This pass covers the implemented XML 1.0 parse–edit–write API. It preserves the existing public API and records remaining release checks separately from completed local work. XML 1.1, XSD, XPath, cross-document cloning/import, and Xerces/W3C DOM API compatibility remain outside this scope.
+This pass covers the implemented XML 1.0 parse–edit–write API. It preserves the existing public API and records remaining release checks separately from completed local work. Versions other than 1.0, XSD, XPath, cross-document cloning/import, and Xerces/W3C DOM API compatibility remain outside this scope.
 
 ## Changes
 

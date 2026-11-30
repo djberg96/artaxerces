@@ -144,7 +144,7 @@ TEST_CASE("serializer.omit_doctype_with_explicit_defaults") {
 
 TEST_CASE("serializer.xml_standalone_and_version_normalization") {
     for (auto standalone : {"yes", "no"}) {
-        auto document = parse_document("<?xml version='1.9' encoding='utf-8' standalone = '" + std::string(standalone) + "'?><r/>");
+        auto document = parse_document("<?xml version='1.0' encoding='utf-8' standalone = '" + std::string(standalone) + "'?><r/>");
         CHECK(output(document) == "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"" + std::string(standalone) + "\"?><r/>");
         roundtrip(document);
     }

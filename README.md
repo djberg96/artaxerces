@@ -4,7 +4,7 @@ Artaxerces is a C++23 XML library written from scratch. It provides XML 1.0 pars
 
 The motivation is to explore a modern successor to Apache Xerces: maintainable code, explicit resource ownership, controlled external resource access, and measured correctness, speed, and memory use. The [Xerces project](https://xerces.apache.org/xerces-c/) describes a shortage of active maintainers. Library age alone does not establish performance or security; this project measures its behavior against Xerces and libxml2.
 
-The DOM supports document-owned tree editing and XML serialization. XML 1.1, XSD, and Xerces API compatibility are future work.
+The DOM supports document-owned tree editing and XML serialization. An XML declaration must say exactly `version="1.0"`. XSD and Xerces API compatibility are future work.
 
 Memory efficiency takes priority over marginal throughput gains. Optimizations are assessed against peak allocation, retained storage, and whole-process memory as well as speed. The [grammar-memory investigation](docs/grammar-memory.md) and [DOM storage investigation](docs/dom-memory.md) record these tradeoffs.
 
